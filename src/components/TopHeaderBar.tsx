@@ -1,26 +1,17 @@
 import React from 'react';
 import {
+  BookOpen,
   Clock,
-  Compass,
-  Crown,
-  Eye,
-  EyeOff,
-  Globe2,
-  Layers,
   LayoutGrid,
-  ListTree,
   MapPin,
-  RotateCcw,
 } from 'lucide-react';
 import type { TimelineSnapshot } from '../domain/TimelineController';
 import type { BasemapStyle } from '../engine/BasemapTileLayer';
-import type { CameraMode } from '../engine/CameraController';
 
 interface TopHeaderBarProps {
   timeline: TimelineSnapshot;
   conqueredCount: number;
   basemapStyle: BasemapStyle;
-  cameraMode: CameraMode;
   showAllLabels: boolean;
   showCampaignArrows: boolean;
   panelsVisible: {
@@ -28,190 +19,193 @@ interface TopHeaderBarProps {
     directory: boolean;
     inspector: boolean;
   };
-  onToggleBasemap: () => void;
-  onToggleCameraMode: () => void;
+  onSelectBasemap: (style: BasemapStyle) => void;
   onToggleLabels: () => void;
   onToggleCampaignArrows: () => void;
   onTogglePanel: (panel: 'timeline' | 'directory' | 'inspector') => void;
-  onResetCamera: () => void;
   onResetLayout: () => void;
 }
+
+/**
+ * Bespoke minimal cartographic compass-star emblem (no generic icon-in-a-box).
+ */
+const AtlasEmblem: React.FC = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className="h-5 w-5 shrink-0 text-[#c8a45d]"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+    <path
+      d="M12 2.5L13.9 10.1L21.5 12L13.9 13.9L12 21.5L10.1 13.9L2.5 12L10.1 10.1L12 2.5Z"
+      fill="currentColor"
+      fillOpacity="0.9"
+    />
+    <circle cx="12" cy="12" r="1.6" fill="#141311" />
+  </svg>
+);
+
+const BASEMAP_OPTIONS: ReadonlyArray<{ id: BasemapStyle; label: string }> = [
+  { id: 'eu5', label: 'Politik' },
+  { id: 'satellite', label: 'Uydu' },
+  { id: 'relief', label: 'Topo' },
+];
 
 export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
   timeline,
   conqueredCount,
   basemapStyle,
-  cameraMode,
   showAllLabels,
   showCampaignArrows,
   panelsVisible,
-  onToggleBasemap,
-  onToggleCameraMode,
+  onSelectBasemap,
   onToggleLabels,
   onToggleCampaignArrows,
   onTogglePanel,
-  onResetCamera,
   onResetLayout,
 }) => {
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-white/10 bg-[#090f19]/92 px-3.5 backdrop-blur-md">
-      {/* Brand & Active Era Summary */}
-      <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/40 bg-emerald-950/80 text-emerald-300">
-          <Crown className="h-4 w-4" aria-hidden="true" />
+    <header className="fixed top-0 left-0 right-0 z-40 flex h-12 items-center justify-between gap-3 border-b border-[#e7dfd1]/12 bg-[#141311]/94 px-4 backdrop-blur-md">
+      {/* Left: Editorial Wordmark & Live Year Context */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <AtlasEmblem />
+          <h1 className="font-display text-xs sm:text-[13px] font-bold tracking-[0.14em] text-[#f4efe6] uppercase">
+            Osmanlı Atlası
+          </h1>
         </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="font-display text-xs sm:text-sm font-bold tracking-wider text-white truncate">
-              OSMANLI FETİH ATLASI
-            </h1>
-            <span className="rounded bg-emerald-500/20 border border-emerald-400/40 px-1.5 py-0.2 text-[11px] font-bold text-emerald-200 tabular-nums">
-              {timeline.year}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 truncate">
-            <span className="text-emerald-300 font-medium">{timeline.period.label}</span>
-            <span>·</span>
-            <span className="text-slate-200 truncate">{timeline.sultan.name}</span>
-            <span className="hidden lg:inline">·</span>
-            <span className="hidden lg:inline text-slate-300">
-              Başkent: ★ {timeline.capital.name}
-            </span>
-            <span className="hidden xl:inline">·</span>
-            <span className="hidden xl:inline text-emerald-300/90 tabular-nums">
-              {conqueredCount} aktif toprak
-            </span>
-          </div>
+
+        <span className="hidden sm:block h-4 w-px bg-[#e7dfd1]/15" aria-hidden="true" />
+
+        <div className="hidden sm:flex items-center gap-2 text-[11.5px] text-[#a8a095] min-w-0 truncate">
+          <span className="font-semibold text-[#f4efe6] tabular-nums">{timeline.year}</span>
+          <span className="opacity-40">/</span>
+          <span className="text-[#d6cec0]">{timeline.period.label}</span>
+          <span className="hidden md:inline opacity-40">·</span>
+          <span className="hidden md:inline truncate text-[#d6cec0]">{timeline.sultan.name}</span>
+          <span className="hidden lg:inline opacity-40">·</span>
+          <span className="hidden lg:inline text-[#c8a45d]">★ {timeline.capital.name}</span>
+          <span className="hidden xl:inline opacity-40">·</span>
+          <span className="hidden xl:inline tabular-nums text-[#a8a095]">
+            {conqueredCount} toprak
+          </span>
         </div>
       </div>
 
-      {/* Map View Controls + Panel Toggles */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        {/* Basemap Style Toggle (Uydu / Fiziki / Atlas) */}
-        <button
-          type="button"
-          onClick={onToggleBasemap}
-          title="Harita altlığını değiştir (Uydu / Fiziki Topo / Modern Atlas)"
-          className="flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900/80 px-2 py-1.5 text-[11px] font-medium text-slate-200 hover:border-emerald-400/50 hover:text-emerald-200 transition-colors"
+      {/* Right: Restrained Segmented Controls */}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Map Mode Segmented Control */}
+        <div
+          role="group"
+          aria-label="Harita görünüm modu"
+          className="hidden md:flex items-center rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-0.5"
         >
-          <Globe2 className="h-3.5 w-3.5 text-emerald-400" />
-          <span className="hidden md:inline">
-            {basemapStyle === 'eu5'
-              ? 'EU5 Politik'
-              : basemapStyle === 'satellite'
-                ? 'Uydu Harita'
-                : 'Fiziki Topo'}
-          </span>
-        </button>
+          {BASEMAP_OPTIONS.map((opt) => {
+            const active = basemapStyle === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onSelectBasemap(opt.id)}
+                aria-pressed={active}
+                className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#f4efe6]/12 text-[#f4efe6]'
+                    : 'text-[#9a9287] hover:text-[#d6cec0]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
 
-        {/* Camera Angle Toggle */}
-        <button
-          type="button"
-          onClick={onToggleCameraMode}
-          title="Kamera açısını değiştir (Kuşbakışı / 3B Eğimli)"
-          className="flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900/80 px-2 py-1.5 text-[11px] font-medium text-slate-200 hover:border-emerald-400/50 hover:text-emerald-200 transition-colors"
-        >
-          <Layers className="h-3.5 w-3.5 text-emerald-400" />
-          <span className="hidden md:inline">
-            {cameraMode === 'topdown' ? 'Kuşbakışı' : '3B Eğimli'}
-          </span>
-        </button>
+        {/* Layer Toggles */}
+        <div className="hidden lg:flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onToggleCampaignArrows}
+            aria-pressed={showCampaignArrows}
+            className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+              showCampaignArrows
+                ? 'border-[#c8a45d]/45 bg-[#c8a45d]/12 text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
+            }`}
+          >
+            Seferler
+          </button>
+          <button
+            type="button"
+            onClick={onToggleLabels}
+            aria-pressed={showAllLabels}
+            className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+              showAllLabels
+                ? 'border-[#c8a45d]/45 bg-[#c8a45d]/12 text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
+            }`}
+          >
+            İsimler
+          </button>
+        </div>
 
-        {/* Campaign Arrows Toggle */}
-        <button
-          type="button"
-          onClick={onToggleCampaignArrows}
-          aria-pressed={showCampaignArrows}
-          title="Padişah / Sadrazam sefer oklarını aç/kapat"
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
-            showCampaignArrows
-              ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100'
-              : 'border-slate-700/80 bg-slate-900/80 text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <span>➔</span>
-          <span className="hidden lg:inline">Sefer Okları</span>
-        </button>
+        <span className="h-4 w-px bg-[#e7dfd1]/15" aria-hidden="true" />
 
-        {/* Labels Toggle */}
-        <button
-          type="button"
-          onClick={onToggleLabels}
-          aria-pressed={showAllLabels}
-          title="Harita üzerindeki şehir isimlerini aç/kapat"
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
-            showAllLabels
-              ? 'border-amber-500/45 bg-amber-500/15 text-amber-100'
-              : 'border-slate-700/80 bg-slate-900/80 text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          {showAllLabels ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-          <span className="hidden lg:inline">İsimler</span>
-        </button>
+        {/* Panel Visibility Toggles */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onTogglePanel('directory')}
+            aria-pressed={panelsVisible.directory}
+            title="Devlet Defteri paneli"
+            className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+              panelsVisible.directory
+                ? 'border-[#e7dfd1]/25 bg-[#f4efe6]/10 text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Defter</span>
+          </button>
 
-        <div className="mx-0.5 h-5 w-px bg-slate-700/80" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => onTogglePanel('timeline')}
+            aria-pressed={panelsVisible.timeline}
+            title="Zaman Çizelgesi paneli"
+            className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+              panelsVisible.timeline
+                ? 'border-[#e7dfd1]/25 bg-[#f4efe6]/10 text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Zaman</span>
+          </button>
 
-        {/* Panel Toggles */}
-        <button
-          type="button"
-          onClick={() => onTogglePanel('directory')}
-          aria-pressed={panelsVisible.directory}
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
-            panelsVisible.directory
-              ? 'border-amber-500/45 bg-amber-500/15 text-amber-100'
-              : 'border-slate-700/70 bg-slate-900/60 text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <ListTree className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">İl/İlçe</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onTogglePanel('inspector')}
+            aria-pressed={panelsVisible.inspector}
+            title="Seçili yerleşim detayı"
+            className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+              panelsVisible.inspector
+                ? 'border-[#e7dfd1]/25 bg-[#f4efe6]/10 text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
+            }`}
+          >
+            <MapPin className="h-3.5 w-3.5" />
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onTogglePanel('timeline')}
-          aria-pressed={panelsVisible.timeline}
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
-            panelsVisible.timeline
-              ? 'border-amber-500/45 bg-amber-500/15 text-amber-100'
-              : 'border-slate-700/70 bg-slate-900/60 text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Clock className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Zaman</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onTogglePanel('inspector')}
-          aria-pressed={panelsVisible.inspector}
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors ${
-            panelsVisible.inspector
-              ? 'border-amber-500/45 bg-amber-500/15 text-amber-100'
-              : 'border-slate-700/70 bg-slate-900/60 text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <MapPin className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Detay</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onResetCamera}
-          title="Kamerayı genel harita görünümüne sıfırla"
-          className="rounded-lg border border-slate-700/70 bg-slate-900/70 p-1.5 text-slate-300 hover:border-amber-500/40 hover:text-amber-200 transition-colors"
-        >
-          <Compass className="h-3.5 w-3.5" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onResetLayout}
-          title="Panelleri varsayılan yerlerine sıfırla"
-          className="flex items-center gap-0.5 rounded-lg border border-slate-700/70 bg-slate-900/70 p-1.5 text-slate-300 hover:border-amber-500/40 hover:text-amber-200 transition-colors"
-        >
-          <LayoutGrid className="h-3.5 w-3.5" />
-          <RotateCcw className="h-2.5 w-2.5" />
-        </button>
+          <button
+            type="button"
+            onClick={onResetLayout}
+            title="Panel konumlarını sıfırla"
+            className="rounded-md p-1.5 text-[#8c8479] hover:bg-[#f4efe6]/8 hover:text-[#f4efe6] transition-colors"
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     </header>
   );

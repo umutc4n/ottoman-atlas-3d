@@ -51,11 +51,10 @@ interface DirectoryPanelProps {
 }
 
 /**
- * Chronologically strict EU5-style imperial ledger panel:
- * NEVER reveals future events, territories, or campaigns beyond `year`.
- * - Tab 1 (Yıllık): Full context of `year` (political, institutional, economic, military)
- * - Tab 2 (Topraklar): Only territories entered into Ottoman history up to `year`
- * - Tab 3 (Seferler): Only campaigns conducted up to `year`
+ * Unified, chronologically strict Devlet Defteri panel:
+ * 100% cohesive warm-charcoal & ivory surface (#141311 / #1c1a17),
+ * zero mixed slate/neon colors — category meaning is carried purely
+ * by the crisp color dot next to each label.
  */
 export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
   timeline,
@@ -94,7 +93,6 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
     e.target.value = '';
   };
 
-  // Strict chronological filter: only campaigns up to `year`
   const historicalCampaigns = useMemo(
     () =>
       OTTOMAN_CAMPAIGNS.filter((c) => c.year <= year).sort((a, b) => b.year - a.year),
@@ -109,7 +107,6 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
     [historicalCampaigns, campaignFilter]
   );
 
-  // Strict chronological filter: only chronicle events up to `year`
   const exactYearChronicle = useMemo(
     () => OTTOMAN_CHRONICLE.filter((e) => e.year === year),
     [year]
@@ -142,31 +139,30 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
     <DraggablePanel
       id="directory"
       title={`Devlet Defteri · ${year}`}
-      subtitle={`${timeline.period.label} · ${timeline.sultan.name}`}
-      icon={<BookOpen className="h-4 w-4" />}
+      icon={<BookOpen className="h-3.5 w-3.5" />}
       defaultPosition={defaultPosition}
       resetSignal={resetSignal}
-      widthClass="w-[356px]"
+      widthClass="w-[316px]"
       zIndex={zIndex}
       onFocus={onFocus}
       onClose={onClose}
     >
-      <div className="space-y-2.5">
-        {/* 3-Tab WAI-ARIA Switcher */}
+      <div className="space-y-3">
+        {/* Clean Editorial Underline Tabs */}
         <div
           role="tablist"
           aria-label="Atlas defteri sekmeleri"
-          className="grid grid-cols-3 gap-1 rounded-lg border border-white/10 bg-slate-950/75 p-1"
+          className="grid grid-cols-3 border-b border-[#e7dfd1]/12"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'chronicle'}
             onClick={() => setActiveTab('chronicle')}
-            className={`flex items-center justify-center gap-1 rounded-md py-1.5 text-[11px] font-semibold transition-colors ${
+            className={`flex items-center justify-center gap-1 border-b-2 pb-2 text-[11px] font-medium transition-colors ${
               activeTab === 'chronicle'
-                ? 'bg-emerald-600/30 text-emerald-100 border border-emerald-400/40'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'border-[#c8a45d] text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
             }`}
           >
             <BookOpen className="h-3 w-3" />
@@ -177,10 +173,10 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
             role="tab"
             aria-selected={activeTab === 'places'}
             onClick={() => setActiveTab('places')}
-            className={`flex items-center justify-center gap-1 rounded-md py-1.5 text-[11px] font-semibold transition-colors ${
+            className={`flex items-center justify-center gap-1 border-b-2 pb-2 text-[11px] font-medium transition-colors ${
               activeTab === 'places'
-                ? 'bg-emerald-600/30 text-emerald-100 border border-emerald-400/40'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'border-[#c8a45d] text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
             }`}
           >
             <ListTree className="h-3 w-3" />
@@ -191,10 +187,10 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
             role="tab"
             aria-selected={activeTab === 'campaigns'}
             onClick={() => setActiveTab('campaigns')}
-            className={`flex items-center justify-center gap-1 rounded-md py-1.5 text-[11px] font-semibold transition-colors ${
+            className={`flex items-center justify-center gap-1 border-b-2 pb-2 text-[11px] font-medium transition-colors ${
               activeTab === 'campaigns'
-                ? 'bg-emerald-600/30 text-emerald-100 border border-emerald-400/40'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'border-[#c8a45d] text-[#f4efe6]'
+                : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
             }`}
           >
             <Swords className="h-3 w-3" />
@@ -202,95 +198,93 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           </button>
         </div>
 
-        {/* TAB 1: YILLIK (Current Year Full Political, Institutional, Economic & Military Detail) */}
+        {/* TAB 1: YILLIK */}
         {activeTab === 'chronicle' && (
-          <div className="max-h-[50vh] space-y-2.5 overflow-y-auto pr-1">
-            {/* Active State Summary Card */}
-            <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/25 p-2.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-sm font-bold text-white">
+          <div className="max-h-[48vh] space-y-3 overflow-y-auto pr-1">
+            <div className="rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-sm font-bold text-[#f4efe6]">
                   {year} · {timeline.period.label}
                 </span>
-                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-200">
+                <span className="text-[10.5px] font-medium text-[#c8a45d] truncate">
                   ★ {timeline.capital.name}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-emerald-200/90 font-medium">
-                {timeline.sultan.name} ({timeline.sultan.title})
+              <p className="mt-1 text-[11px] font-medium text-[#d6cec0]">
+                {timeline.sultan.name} · {timeline.sultan.title}
               </p>
-              <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
+              <p className="mt-1 text-[11px] text-[#9a9287] leading-relaxed">
                 {timeline.period.description}
               </p>
             </div>
 
-            {/* Political / Institutional / Cultural Events of THIS Year */}
             {exactYearChronicle.length > 0 && (
               <div className="space-y-1.5">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {year} Yılı Siyasi, İdari & Kültürel Gelişmeleri
+                <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c8479]">
+                  {year} Gelişmeleri
                 </h3>
                 {exactYearChronicle.map((ev) => {
                   const meta = CHRONICLE_CATEGORY_META[ev.category];
                   return (
                     <div
                       key={ev.id}
-                      className="rounded-lg border border-white/10 bg-slate-900/75 p-2.5"
+                      className="rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-2.5"
                     >
                       <div className="flex items-center justify-between gap-1.5">
-                        <span className={`rounded border px-1.5 py-0.2 text-[9.5px] font-semibold ${meta.badgeCls}`}>
+                        <span className={`inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[9.5px] font-medium ${meta.badgeCls}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full border ${meta.dotCls}`} />
                           {meta.label}
                         </span>
                         {ev.actor && (
-                          <span className="text-[10px] text-slate-400 truncate">{ev.actor}</span>
+                          <span className="text-[10px] text-[#8c8479] truncate">{ev.actor}</span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs font-semibold text-white">{ev.title}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-300 leading-snug">{ev.summary}</p>
+                      <p className="mt-1.5 text-xs font-semibold text-[#f4efe6]">{ev.title}</p>
+                      <p className="mt-0.5 text-[11px] text-[#9a9287] leading-snug">{ev.summary}</p>
                     </div>
                   );
                 })}
               </div>
             )}
 
-            {/* Active Campaigns in THIS Year */}
             {activeCampaignsThisYear.length > 0 && (
               <div className="space-y-1.5">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {year} Yılında Süren Seferler
+                <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c8479]">
+                  {year} Süren Seferler
                 </h3>
                 {activeCampaignsThisYear.map((c) => {
                   const isFailed = c.outcome === 'failed';
+                  const dot = isFailed
+                    ? MAP_CATEGORIES.failed_attempt.cssDot
+                    : MAP_CATEGORIES[c.acquisitionMethod].cssDot;
                   return (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => onSelectCampaign(c)}
-                      className={`w-full rounded-lg border p-2 text-left transition-colors ${
-                        isFailed
-                          ? 'border-red-400/50 bg-red-950/35 hover:bg-red-950/55'
-                          : 'border-emerald-400/40 bg-emerald-950/30 hover:bg-emerald-950/50'
-                      }`}
+                      className="w-full rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-2.5 text-left transition-colors hover:border-[#e7dfd1]/28"
                     >
-                      <div className="flex items-center justify-between text-[10px] font-bold">
-                        <span className={isFailed ? 'text-red-300' : 'text-emerald-300'}>
-                          {isFailed ? '✕ ' : '⚔ '}
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="flex items-center gap-1.5 font-medium text-[#b8b0a3] truncate">
+                          <span className={`h-1.5 w-1.5 shrink-0 rounded-full border ${dot}`} />
                           {c.commander}
                         </span>
-                        <span className="text-slate-300 tabular-nums">{c.year}</span>
+                        <span className="text-[#8c8479] tabular-nums">{c.year}</span>
                       </div>
-                      <div className="mt-0.5 text-xs font-semibold text-white">{c.title}</div>
-                      <div className="mt-0.5 text-[10.5px] text-slate-300">{c.reasonOrResult}</div>
+                      <div className="mt-1 text-xs font-semibold text-[#f4efe6]">{c.title}</div>
+                      <div className="mt-0.5 text-[10.5px] text-[#9a9287] leading-snug">
+                        {c.reasonOrResult}
+                      </div>
                     </button>
                   );
                 })}
               </div>
             )}
 
-            {/* Territorial Changes in THIS Exact Year */}
             {exactYearTerritories.length > 0 && (
               <div className="space-y-1.5">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {year} Yılı Toprak Hareketleri ({exactYearTerritories.length})
+                <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c8479]">
+                  {year} Toprak Hareketleri ({exactYearTerritories.length})
                 </h3>
                 <div className="space-y-1">
                   {exactYearTerritories.map((r) => {
@@ -306,15 +300,18 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                         key={r.id}
                         type="button"
                         onClick={() => onSelectSettlement(r)}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/8 bg-slate-900/60 px-2.5 py-1.5 text-left hover:border-white/25"
+                        className="flex w-full items-center justify-between gap-2 rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] px-2.5 py-2 text-left transition-colors hover:border-[#e7dfd1]/28"
                       >
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-white truncate">{r.name}</div>
-                          <div className="text-[10px] text-slate-400 truncate">
+                          <div className="text-xs font-semibold text-[#f4efe6] truncate">
+                            {r.name}
+                          </div>
+                          <div className="text-[10px] text-[#8c8479] truncate">
                             {isLoss ? r.lossEvent : r.battleOrTreaty}
                           </div>
                         </div>
-                        <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9.5px] font-semibold ${cat.cssBadge}`}>
+                        <span className={`shrink-0 flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9.5px] font-medium ${cat.cssBadge}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full border ${cat.cssDot}`} />
                           {isLoss ? 'Kaybedildi' : cat.shortLabel}
                         </span>
                       </button>
@@ -324,11 +321,10 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
               </div>
             )}
 
-            {/* Recent Past Milestones (NEVER future!) */}
             {recentChronicle.length > 0 && (
-              <div className="space-y-1.5 pt-1 border-t border-white/10">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Yakın Geçmiş Dönüm Noktaları ({year} Öncesi)
+              <div className="space-y-1.5 border-t border-[#e7dfd1]/10 pt-2.5">
+                <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8c8479]">
+                  Yakın Geçmiş ({year} Öncesi)
                 </h3>
                 {recentChronicle.map((ev) => {
                   const meta = CHRONICLE_CATEGORY_META[ev.category];
@@ -337,17 +333,18 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                       key={ev.id}
                       type="button"
                       onClick={() => onJumpToYear(ev.year)}
-                      className="w-full rounded-lg border border-white/8 bg-slate-900/45 px-2.5 py-1.5 text-left hover:border-white/20 transition-colors"
+                      className="w-full rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] px-2.5 py-1.5 text-left transition-colors hover:border-[#e7dfd1]/28"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-slate-200 truncate">
+                        <span className="text-[11px] font-medium text-[#e7dfd1] truncate">
                           {ev.title}
                         </span>
-                        <span className="shrink-0 text-[10px] font-bold text-slate-400 tabular-nums">
+                        <span className="shrink-0 text-[10px] text-[#8c8479] tabular-nums">
                           {ev.year}
                         </span>
                       </div>
-                      <span className={`mt-1 inline-block rounded border px-1 py-0.2 text-[9px] ${meta.badgeCls}`}>
+                      <span className={`mt-1 inline-flex items-center gap-1 rounded border px-1.5 py-0.2 text-[9.5px] font-medium ${meta.badgeCls}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full border ${meta.dotCls}`} />
                         {meta.label}
                       </span>
                     </button>
@@ -358,12 +355,12 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           </div>
         )}
 
-        {/* TAB 2: TOPRAKLAR (Strictly <= current year) */}
+        {/* TAB 2: TOPRAKLAR */}
         {activeTab === 'places' && (
           <>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8c8479]"
                 aria-hidden="true"
               />
               <input
@@ -372,7 +369,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                 onChange={(e) => onFilterChange({ ...filter, query: e.target.value })}
                 placeholder={`${year} itibarıyla toprak ara...`}
                 aria-label="Toprak ara"
-                className="w-full rounded-lg border border-white/10 bg-slate-900/90 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/60 focus:outline-none"
+                className="w-full rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] py-1.5 pl-8 pr-3 text-xs text-[#f4efe6] placeholder:text-[#7d756b] focus:border-[#c8a45d]/60 focus:outline-none"
               />
             </div>
 
@@ -386,13 +383,13 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                     method: e.target.value as AcquisitionMethod | 'ALL',
                   })
                 }
-                className="rounded-lg border border-white/10 bg-slate-900/90 px-2 py-1.5 text-[11px] text-slate-200"
+                className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] px-2 py-1.5 text-[11px] text-[#d6cec0] focus:border-[#c8a45d]/60 focus:outline-none"
               >
                 <option value="ALL">Tüm Türler</option>
                 <option value="conquest">Askeri Fetih</option>
                 <option value="dowry">Çeyiz / Miras</option>
                 <option value="diplomacy">Diplomasi</option>
-                <option value="failed_attempt">Alınamadı (✕)</option>
+                <option value="failed_attempt">Alınamadı</option>
               </select>
 
               <select
@@ -404,7 +401,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                     status: e.target.value as SettlementStatusAtYear | 'ALL',
                   })
                 }
-                className="rounded-lg border border-white/10 bg-slate-900/90 px-2 py-1.5 text-[11px] text-slate-200"
+                className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] px-2 py-1.5 text-[11px] text-[#d6cec0] focus:border-[#c8a45d]/60 focus:outline-none"
               >
                 <option value="ALL">Tüm Durum</option>
                 <option value="conquered">Hakimiyette</option>
@@ -421,7 +418,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                     region: e.target.value as OttomanRegion | 'ALL',
                   })
                 }
-                className="rounded-lg border border-white/10 bg-slate-900/90 px-2 py-1.5 text-[11px] text-slate-200"
+                className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] px-2 py-1.5 text-[11px] text-[#d6cec0] focus:border-[#c8a45d]/60 focus:outline-none"
               >
                 <option value="ALL">Tüm Bölgeler</option>
                 {REGION_LIST.map((r) => (
@@ -432,13 +429,13 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center justify-between gap-1.5 border-b border-white/10 pb-2">
+            <div className="flex items-center justify-between gap-1.5 border-b border-[#e7dfd1]/10 pb-2">
               <button
                 type="button"
                 onClick={onAddNew}
-                className="flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-colors"
+                className="flex items-center gap-1 rounded-md border border-[#c8a45d]/45 bg-[#1c1a17] px-2.5 py-1 text-[11px] font-medium text-[#f4efe6] hover:border-[#c8a45d] transition-colors"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5 text-[#c8a45d]" />
                 Yeni Kayıt
               </button>
 
@@ -447,7 +444,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                   type="button"
                   onClick={onExportJson}
                   title="JSON dışa aktar"
-                  className="rounded-md border border-white/10 bg-slate-900/70 p-1.5 text-slate-300 hover:border-emerald-400/40 hover:text-emerald-200"
+                  className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-1.5 text-[#a8a095] hover:border-[#e7dfd1]/35 hover:text-[#f4efe6]"
                 >
                   <Download className="h-3.5 w-3.5" />
                 </button>
@@ -455,7 +452,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   title="JSON içe aktar"
-                  className="rounded-md border border-white/10 bg-slate-900/70 p-1.5 text-slate-300 hover:border-emerald-400/40 hover:text-emerald-200"
+                  className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-1.5 text-[#a8a095] hover:border-[#e7dfd1]/35 hover:text-[#f4efe6]"
                 >
                   <Upload className="h-3.5 w-3.5" />
                 </button>
@@ -463,7 +460,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                   type="button"
                   onClick={onResetDefault}
                   title="Varsayılan kayıtlara dön"
-                  className="rounded-md border border-white/10 bg-slate-900/70 p-1.5 text-slate-300 hover:border-red-400/40 hover:text-red-300"
+                  className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-1.5 text-[#a8a095] hover:border-[#e7dfd1]/35 hover:text-[#f4efe6]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
@@ -479,7 +476,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
 
             <div className="max-h-[38vh] space-y-1 overflow-y-auto pr-1">
               {records.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-500">
+                <p className="py-6 text-center text-xs text-[#7d756b]">
                   {year} yılı itibarıyla bu filtrede kayıt bulunmuyor.
                 </p>
               ) : (
@@ -499,38 +496,37 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                       key={r.id}
                       type="button"
                       onClick={() => onSelectSettlement(r)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-all ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left transition-colors ${
                         isSelected
-                          ? 'border-white/50 bg-white/10'
-                          : 'border-white/5 bg-slate-900/45 hover:border-white/20 hover:bg-slate-800/60'
+                          ? 'border-[#c8a45d]/70 bg-[#25221d]'
+                          : 'border-[#e7dfd1]/10 bg-[#1c1a17] hover:border-[#e7dfd1]/28'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-sm border ${catStyle.cssDot}`} />
+                        <span className={`h-2 w-2 shrink-0 rounded-full border ${catStyle.cssDot}`} />
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-slate-100 truncate">
+                          <div className="text-xs font-semibold text-[#f4efe6] truncate">
                             {isCap ? '★ ' : ''}
                             {r.name}
                           </div>
-                          <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                            <span className={`rounded border px-1 py-0.2 ${catStyle.cssBadge}`}>
-                              {catStyle.shortLabel}
-                            </span>
+                          <div className="flex items-center gap-1.5 text-[10px] text-[#8c8479]">
+                            <span>{catStyle.shortLabel}</span>
+                            <span>·</span>
                             <span className="truncate">{r.sultan}</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="shrink-0 text-right">
-                        <div className="text-xs font-semibold text-slate-100 tabular-nums">
+                        <div className="text-xs font-semibold text-[#e7dfd1] tabular-nums">
                           {r.conqueredYear}
                         </div>
-                        <div className="text-[10px] text-slate-500 tabular-nums">
+                        <div className="text-[10px] text-[#7d756b] tabular-nums">
                           {status === 'failed_attempt'
                             ? 'Alınamadı'
                             : status === 'lost' || status === 'lost_recent'
                               ? `Kaybı: ${r.lostYear}`
-                              : 'Hakimiyette'}
+                              : 'Aktif'}
                         </div>
                       </div>
                     </button>
@@ -541,27 +537,25 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           </>
         )}
 
-        {/* TAB 3: SEFERLER (Strictly <= current year) */}
+        {/* TAB 3: SEFERLER */}
         {activeTab === 'campaigns' && (
           <>
-            <div className="grid grid-cols-3 gap-1">
+            <div className="grid grid-cols-3 gap-1 rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-0.5">
               {(
                 [
                   ['ALL', `Tümü (${historicalCampaigns.length})`],
                   ['success', 'Başarılı'],
-                  ['failed', 'Başarısız (✕)'],
+                  ['failed', 'Başarısız'],
                 ] as const
               ).map(([val, lbl]) => (
                 <button
                   key={val}
                   type="button"
                   onClick={() => setCampaignFilter(val)}
-                  className={`rounded-lg border py-1 text-[11px] font-medium transition-colors ${
+                  className={`rounded py-1 text-[10.5px] font-medium transition-colors ${
                     campaignFilter === val
-                      ? val === 'failed'
-                        ? 'border-red-400/60 bg-red-500/20 text-red-200'
-                        : 'border-emerald-400/60 bg-emerald-500/20 text-emerald-100'
-                      : 'border-white/10 bg-slate-900/60 text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#f4efe6]/12 text-[#f4efe6]'
+                      : 'text-[#8c8479] hover:text-[#d6cec0]'
                   }`}
                 >
                   {lbl}
@@ -571,47 +565,39 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
 
             <div className="max-h-[44vh] space-y-1.5 overflow-y-auto pr-1">
               {visibleCampaigns.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-500">
-                  {year} yılı itibarıyla bu kategoride sefer kaydı yok. Zamanı ilerlettikçe yeni seferler açılır.
+                <p className="py-6 text-center text-xs text-[#7d756b]">
+                  {year} yılı itibarıyla bu kategoride sefer kaydı yok.
                 </p>
               ) : (
                 visibleCampaigns.map((c) => {
                   const isActive = year >= c.year && year <= c.endYear;
                   const isFailed = c.outcome === 'failed';
+                  const dot = isFailed
+                    ? MAP_CATEGORIES.failed_attempt.cssDot
+                    : MAP_CATEGORIES[c.acquisitionMethod].cssDot;
+
                   return (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => onSelectCampaign(c)}
-                      className={`w-full rounded-lg border p-2 text-left transition-all ${
+                      className={`w-full rounded-md border p-2.5 text-left transition-colors ${
                         isActive
-                          ? isFailed
-                            ? 'border-red-400/70 bg-red-950/45'
-                            : 'border-emerald-400/70 bg-emerald-950/45'
-                          : 'border-white/8 bg-slate-900/50 hover:border-white/25 hover:bg-slate-800/60'
+                          ? 'border-[#c8a45d]/65 bg-[#25221d]'
+                          : 'border-[#e7dfd1]/10 bg-[#1c1a17] hover:border-[#e7dfd1]/28'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`text-[10px] font-bold uppercase ${
-                            isFailed
-                              ? 'text-red-300'
-                              : c.acquisitionMethod === 'dowry'
-                                ? 'text-purple-300'
-                                : c.acquisitionMethod === 'diplomacy'
-                                  ? 'text-sky-300'
-                                  : 'text-emerald-300'
-                          }`}
-                        >
-                          {isFailed ? '✕ ' : '⚔ '}
+                        <span className="flex items-center gap-1.5 text-[10px] font-medium text-[#b8b0a3] truncate">
+                          <span className={`h-1.5 w-1.5 shrink-0 rounded-full border ${dot}`} />
                           {c.commander}
                         </span>
-                        <span className="rounded bg-white/10 px-1.5 py-0.2 text-[10px] font-bold text-slate-200 tabular-nums">
+                        <span className="text-[10px] font-semibold text-[#8c8479] tabular-nums">
                           {c.year}
                         </span>
                       </div>
-                      <div className="mt-0.5 text-xs font-semibold text-white">{c.title}</div>
-                      <div className="mt-0.5 text-[10.5px] text-slate-400 leading-snug">
+                      <div className="mt-1 text-xs font-semibold text-[#f4efe6]">{c.title}</div>
+                      <div className="mt-0.5 text-[10.5px] text-[#9a9287] leading-snug">
                         {c.reasonOrResult}
                       </div>
                     </button>

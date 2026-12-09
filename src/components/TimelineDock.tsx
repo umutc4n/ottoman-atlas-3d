@@ -5,7 +5,6 @@ import {
   Clock,
   Pause,
   Play,
-  Sparkles,
 } from 'lucide-react';
 import {
   CHRONICLE_CATEGORY_META,
@@ -46,12 +45,16 @@ interface TimelineDockProps {
 }
 
 const SPEEDS = [
-  { value: 0.5, label: '0.5 yıl/sn (Yavaş)' },
-  { value: 1, label: '1 yıl/sn' },
-  { value: 2, label: '2 yıl/sn' },
-  { value: 5, label: '5 yıl/sn' },
+  { value: 0.5, label: '0.5×' },
+  { value: 1, label: '1×' },
+  { value: 2, label: '2×' },
+  { value: 5, label: '5×' },
 ] as const;
 
+/**
+ * Low-profile editorial timeline dock sitting unobtrusively at the bottom
+ * so the map remains wide open and uncluttered.
+ */
 export const TimelineDock: React.FC<TimelineDockProps> = ({
   timeline,
   stats,
@@ -67,100 +70,121 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
   onSpeedChange,
   onSelectSettlement,
 }) => {
+  const yearEvents = OTTOMAN_CHRONICLE.filter((e) => e.year === timeline.year);
+  const hasTicker =
+    yearEvents.length > 0 ||
+    stats.newlyConquered.length > 0 ||
+    stats.newlyLost.length > 0 ||
+    stats.newlyFailed.length > 0;
+
   return (
     <DraggablePanel
       id="timeline"
-      title="Tarih & Dönem Yönetimi"
-      subtitle={`${timeline.period.label} (${timeline.period.startYear}–${timeline.period.endYear}) · ${timeline.sultan.name}`}
-      icon={<Clock className="h-4 w-4" />}
+      title="Zaman Çizelgesi"
+      subtitle={`${timeline.period.label} · ${timeline.sultan.name}`}
+      icon={<Clock className="h-3.5 w-3.5" />}
       defaultPosition={defaultPosition}
       resetSignal={resetSignal}
-      widthClass="w-[540px]"
+      widthClass="w-[740px]"
       zIndex={zIndex}
       onFocus={onFocus}
       onClose={onClose}
     >
-      <div className="space-y-3">
-        {/* Year + Playback Row */}
+      <div className="space-y-2.5">
+        {/* Compact Single-Row Control Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2.5">
-            <span className="font-display text-3xl font-bold tracking-wide text-amber-300 tabular-nums">
+          <div className="flex items-center gap-2.5">
+            <span className="font-display text-2xl font-bold tracking-wide text-[#f4efe6] tabular-nums leading-none">
               {timeline.year}
             </span>
-            <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-200">
-              Başkent: {timeline.capital.name}
-            </span>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onStepCampaign(-1)}
+                title="Önceki sefer"
+                className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] px-2 py-1 text-[11px] text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
+              >
+                « Sefer
+              </button>
+              <button
+                type="button"
+                onClick={() => onStepYear(-1)}
+                aria-label="Bir yıl geri"
+                className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] p-1 text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onTogglePlay}
+                className="flex items-center gap-1 rounded border border-[#c8a45d]/60 bg-[#c8a45d]/18 px-2.5 py-1 text-[11px] font-semibold text-[#f4efe6] hover:bg-[#c8a45d]/28 transition-colors"
+              >
+                {timeline.isPlaying ? (
+                  <>
+                    <Pause className="h-3 w-3" /> Duraklat
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3 w-3" /> Oynat
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onStepYear(1)}
+                aria-label="Bir yıl ileri"
+                className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] p-1 text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onStepCampaign(1)}
+                title="Sonraki sefer"
+                className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] px-2 py-1 text-[11px] text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
+              >
+                Sefer »
+              </button>
+              <select
+                aria-label="Oynatma hızı"
+                value={timeline.speedYearsPerSecond}
+                onChange={(e) => onSpeedChange(Number(e.target.value))}
+                className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] px-1.5 py-1 text-[11px] text-[#d6cec0] focus:outline-none focus:border-[#c8a45d]"
+              >
+                {SPEEDS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => onStepCampaign(-1)}
-              title="Önceki sefere geç"
-              className="rounded-lg border border-slate-700 bg-slate-900/80 px-2 py-1.5 text-[11px] font-medium text-slate-200 hover:border-emerald-400/50 hover:text-emerald-200 transition-colors"
-            >
-              « Sefer
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onStepYear(-1)}
-              aria-label="Bir yıl geri"
-              className="rounded-lg border border-slate-700 bg-slate-900/80 p-1.5 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              className="flex items-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-700/85 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              {timeline.isPlaying ? (
-                <>
-                  <Pause className="h-3.5 w-3.5" /> Duraklat
-                </>
-              ) : (
-                <>
-                  <Play className="h-3.5 w-3.5" /> Oynat
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onStepYear(1)}
-              aria-label="Bir yıl ileri"
-              className="rounded-lg border border-slate-700 bg-slate-900/80 p-1.5 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onStepCampaign(1)}
-              title="Sonraki sefere geç ve haritada odaklan"
-              className="rounded-lg border border-emerald-500/40 bg-emerald-950/70 px-2 py-1.5 text-[11px] font-medium text-emerald-200 hover:bg-emerald-900/80 transition-colors"
-            >
-              Sefer »
-            </button>
-
-            <select
-              aria-label="Oynatma hızı"
-              value={timeline.speedYearsPerSecond}
-              onChange={(e) => onSpeedChange(Number(e.target.value))}
-              className="rounded-lg border border-slate-700 bg-slate-900/90 px-2 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-            >
-              {SPEEDS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
+          {/* Inline Minimal Era Tabs */}
+          <div className="flex items-center gap-0.5 rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-0.5">
+            {OTTOMAN_PERIODS.map((era) => {
+              const active = timeline.period.id === era.id;
+              return (
+                <button
+                  key={era.id}
+                  type="button"
+                  onClick={() => onYearChange(era.startYear)}
+                  title={`${era.label} (${era.startYear}–${era.endYear})`}
+                  className={`rounded px-2 py-1 text-[10.5px] font-medium transition-colors ${
+                    active
+                      ? 'bg-[#c8a45d]/22 text-[#f4efe6]'
+                      : 'text-[#8c8479] hover:text-[#d6cec0]'
+                  }`}
+                >
+                  {era.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Year Scrubber */}
+        {/* Hairline Scrubber */}
         <div>
           <input
             type="range"
@@ -171,102 +195,77 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
             onChange={(e) => onYearChange(Number(e.target.value))}
             className="imperial-slider w-full"
           />
-          <div className="mt-1 flex justify-between text-[10px] font-medium text-slate-400 tabular-nums">
-            <span>1299 Kuruluş</span>
-            <span>1453 İstanbul</span>
-            <span>1566 Kanuni</span>
-            <span>1699 Karlofça</span>
-            <span>1922 Son</span>
+          <div className="mt-0.5 flex justify-between text-[9.5px] text-[#7d756b] tabular-nums">
+            <span>1299</span>
+            <span>1453</span>
+            <span>1579</span>
+            <span>1699</span>
+            <span>1792</span>
+            <span>1922</span>
           </div>
         </div>
 
-        {/* Era Quick-Jump Pills */}
-        <div className="grid grid-cols-5 gap-1.5">
-          {OTTOMAN_PERIODS.map((era) => {
-            const active = timeline.period.id === era.id;
-            return (
+        {/* Compact Single-Line Event Ticker (only when current year has events) */}
+        {hasTicker && (
+          <div className="flex items-center gap-1.5 overflow-x-auto border-t border-[#e7dfd1]/10 pt-2 pb-0.5">
+            <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-[#8c8479]">
+              {timeline.year}:
+            </span>
+            {yearEvents.map((ev) => {
+              const meta = CHRONICLE_CATEGORY_META[ev.category];
+              return (
+                <span
+                  key={ev.id}
+                  title={ev.summary}
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[10.5px] font-medium ${meta.badgeCls}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full border ${meta.dotCls}`} />
+                  <span>{ev.title}</span>
+                  <span className="text-[#8c8479]">{meta.label}</span>
+                </span>
+              );
+            })}
+            {stats.newlyConquered.map((r) => {
+              const cat = MAP_CATEGORIES[r.acquisitionMethod];
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => onSelectSettlement(r)}
+                  className={`shrink-0 flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[10.5px] font-medium transition-colors hover:border-[#f4efe6]/45 ${cat.cssBadge}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full border ${cat.cssDot}`} />
+                  <span>{r.name}</span>
+                  <span className="text-[#8c8479]">{cat.shortLabel}</span>
+                </button>
+              );
+            })}
+            {stats.newlyFailed.map((r) => (
               <button
-                key={era.id}
+                key={r.id}
                 type="button"
-                onClick={() => onYearChange(era.startYear)}
-                title={era.description}
-                className={`rounded-lg border px-2 py-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                  active
-                    ? 'border-amber-400/70 bg-amber-500/20 text-amber-100'
-                    : 'border-slate-700/70 bg-slate-900/50 text-slate-400 hover:border-amber-500/30 hover:text-slate-200'
-                }`}
+                onClick={() => onSelectSettlement(r)}
+                className={`shrink-0 flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[10.5px] font-medium transition-colors hover:border-[#f4efe6]/45 ${MAP_CATEGORIES.failed_attempt.cssBadge}`}
               >
-                <div className="text-[11px] font-semibold truncate">{era.label}</div>
-                <div className="text-[10px] opacity-75 tabular-nums">{era.startYear}</div>
+                <span className={`h-1.5 w-1.5 rounded-full border ${MAP_CATEGORIES.failed_attempt.cssDot}`} />
+                <span>{r.name}</span>
+                <span className="text-[#8c8479]">Alınamadı</span>
               </button>
-            );
-          })}
-        </div>
-
-        {/* Exact-year political, institutional, conquest, failed, and loss events */}
-        {(() => {
-          const yearEvents = OTTOMAN_CHRONICLE.filter((e) => e.year === timeline.year);
-          const hasAny =
-            yearEvents.length > 0 ||
-            stats.newlyConquered.length > 0 ||
-            stats.newlyLost.length > 0 ||
-            stats.newlyFailed.length > 0;
-          if (!hasAny) return null;
-
-          return (
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900/75 px-2.5 py-2">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
-              <span className="text-[11px] font-medium text-slate-300 mr-1">
-                {timeline.year} Olayları:
-              </span>
-              {yearEvents.map((ev) => {
-                const meta = CHRONICLE_CATEGORY_META[ev.category];
-                return (
-                  <span
-                    key={ev.id}
-                    title={ev.summary}
-                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${meta.badgeCls}`}
-                  >
-                    {ev.title}
-                  </span>
-                );
-              })}
-              {stats.newlyConquered.map((r) => {
-                const cat = MAP_CATEGORIES[r.acquisitionMethod];
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => onSelectSettlement(r)}
-                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors hover:brightness-125 ${cat.cssBadge}`}
-                  >
-                    +{r.name} ({cat.shortLabel})
-                  </button>
-                );
-              })}
-              {stats.newlyFailed.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => onSelectSettlement(r)}
-                  className="rounded-md border border-red-400/55 bg-red-500/20 px-2 py-0.5 text-[11px] font-medium text-red-200 hover:bg-red-500/30 transition-colors"
-                >
-                  ✕ {r.name} (Alınamadı)
-                </button>
-              ))}
-              {stats.newlyLost.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => onSelectSettlement(r)}
-                  className="rounded-md border border-orange-400/55 bg-orange-500/20 px-2 py-0.5 text-[11px] font-medium text-orange-200 hover:bg-orange-500/30 transition-colors"
-                >
-                  −{r.name} (Kaybedildi)
-                </button>
-              ))}
-            </div>
-          );
-        })()}
+            ))}
+            {stats.newlyLost.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => onSelectSettlement(r)}
+                className={`shrink-0 flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[10.5px] font-medium transition-colors hover:border-[#f4efe6]/45 ${MAP_CATEGORIES.lost_recent.cssBadge}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full border ${MAP_CATEGORIES.lost_recent.cssDot}`} />
+                <span>{r.name}</span>
+                <span className="text-[#8c8479]">Kaybedildi</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </DraggablePanel>
   );

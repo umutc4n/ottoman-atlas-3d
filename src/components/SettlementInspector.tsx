@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   Calendar,
-  Crown,
   Edit3,
   History,
   MapPin,
   Navigation,
   Swords,
   Trash2,
+  User,
 } from 'lucide-react';
 import { ConquestRepository } from '../domain/ConquestRepository';
 import { MAP_CATEGORIES } from '../engine/MapPalette';
@@ -48,76 +48,60 @@ export const SettlementInspector: React.FC<SettlementInspectorProps> = ({
     <DraggablePanel
       id="inspector"
       title={record ? record.name : 'Yerleşim Detayı'}
-      subtitle={
-        record
-          ? `${record.province} / ${record.district}`
-          : 'Haritadan bir il, ilçe veya kuşatma seçin'
-      }
-      icon={<MapPin className="h-4 w-4" />}
+      icon={<MapPin className="h-3.5 w-3.5" />}
       defaultPosition={defaultPosition}
       resetSignal={resetSignal}
-      widthClass="w-[348px]"
+      widthClass="w-[316px]"
       zIndex={zIndex}
       onFocus={onFocus}
       onClose={onClose}
     >
       {!record || !methodStyle ? (
-        <div className="py-6 text-center text-xs text-slate-400">
-          Haritadaki herhangi bir ile, ülkeye veya kuşatma noktasına sol tıklayarak detayları görebilirsiniz.
+        <div className="py-6 text-center text-xs text-[#8c8479]">
+          Haritadaki herhangi bir ile, ülkeye veya kuşatma noktasına sol tıklayarak detayları inceleyebilirsiniz.
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Acquisition Method & Current Year Status */}
+          <div className="text-[11px] text-[#8c8479]">
+            {record.province} · {record.district}
+          </div>
+
           <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${methodStyle.cssBadge}`}
-            >
+            <span className={`flex items-center gap-1.5 rounded border px-2 py-0.5 text-[10.5px] font-medium ${methodStyle.cssBadge}`}>
+              <span className={`h-1.5 w-1.5 rounded-full border ${methodStyle.cssDot}`} />
               {methodStyle.label}
             </span>
-            <span
-              className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                status === 'conquered'
-                  ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                  : status === 'failed_attempt'
-                    ? 'border-red-400/45 bg-red-500/15 text-red-200'
-                    : status === 'lost_recent'
-                      ? 'border-orange-400/50 bg-orange-500/20 text-orange-200'
-                      : status === 'lost'
-                        ? 'border-slate-500/40 bg-slate-800/70 text-slate-300'
-                        : 'border-slate-700 bg-slate-900/70 text-slate-400'
-              }`}
-            >
+            <span className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] px-2 py-0.5 text-[10.5px] text-[#c7bfb2]">
               {year}:{' '}
               {status === 'conquered'
                 ? 'Osmanlı Hakimiyetinde'
                 : status === 'failed_attempt'
-                  ? 'Kuşatıldı — Alınamadı'
+                  ? 'Alınamadı'
                   : status === 'lost_recent'
                     ? 'Bu Dönem Kaybedildi'
                     : status === 'lost'
                       ? 'Hakimiyetten Çıktı'
-                      : 'Henüz Olay Gerçekleşmedi'}
+                      : 'Henüz Girmedi'}
             </span>
           </div>
 
-          {/* Core Facts Grid */}
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-2">
-              <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-400">
-                <Calendar className="h-3 w-3 text-emerald-400" />
-                {record.acquisitionMethod === 'failed_attempt' ? 'Sefer / Kuşatma' : 'Katılım Yılı'}
+            <div className="rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-2">
+              <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#8c8479]">
+                <Calendar className="h-3 w-3 text-[#c8a45d]" />
+                {record.acquisitionMethod === 'failed_attempt' ? 'Sefer Yılı' : 'Katılım'}
               </div>
-              <div className="mt-0.5 font-display text-lg font-bold text-white tabular-nums">
+              <div className="mt-0.5 font-display text-base font-bold text-[#f4efe6] tabular-nums">
                 {record.conqueredYear}
               </div>
             </div>
 
-            <div className="rounded-lg border border-white/10 bg-slate-900/60 p-2">
-              <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-400">
-                <History className="h-3 w-3 text-slate-400" />
+            <div className="rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-2">
+              <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#8c8479]">
+                <History className="h-3 w-3 text-[#8c8479]" />
                 {record.acquisitionMethod === 'failed_attempt' ? 'Sonuç' : `${year} Durumu`}
               </div>
-              <div className="mt-0.5 font-display text-sm font-bold text-slate-100 tabular-nums">
+              <div className="mt-0.5 text-xs font-semibold text-[#e7dfd1] tabular-nums pt-0.5">
                 {record.acquisitionMethod === 'failed_attempt'
                   ? 'Alınamadı'
                   : status === 'lost' || status === 'lost_recent'
@@ -129,47 +113,45 @@ export const SettlementInspector: React.FC<SettlementInspectorProps> = ({
             </div>
           </div>
 
-          {/* Sultan & Events (Strict no-future-spoilers: hide future loss event until lostYear) */}
-          <div className="space-y-2 rounded-lg border border-white/10 bg-slate-900/50 p-2.5 text-xs">
+          <div className="space-y-2 rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-2.5 text-xs">
             <div className="flex items-start gap-2">
-              <Crown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <User className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c8a45d]" />
               <div>
-                <span className="text-slate-400">Padişah / Komutan: </span>
-                <span className="font-medium text-white">{record.sultan}</span>
+                <span className="text-[#8c8479]">Padişah / Komutan: </span>
+                <span className="font-medium text-[#f4efe6]">{record.sultan}</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
-              <Swords className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
+              <Swords className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#a8a095]" />
               <div>
-                <span className="text-slate-400">Olay / Antlaşma: </span>
-                <span className="text-slate-200">{record.battleOrTreaty}</span>
+                <span className="text-[#8c8479]">Olay / Antlaşma: </span>
+                <span className="text-[#e7dfd1]">{record.battleOrTreaty}</span>
               </div>
             </div>
             {(record.acquisitionMethod === 'failed_attempt' ||
               status === 'lost' ||
               status === 'lost_recent') && (
               <div className="flex items-start gap-2">
-                <History className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-400" />
+                <History className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#a8a095]" />
                 <div>
-                  <span className="text-slate-400">
+                  <span className="text-[#8c8479]">
                     {record.acquisitionMethod === 'failed_attempt'
                       ? 'Neden Alınamadı: '
                       : 'Kayıp Olayı: '}
                   </span>
-                  <span className="text-slate-300">{record.lossEvent}</span>
+                  <span className="text-[#d6cec0]">{record.lossEvent}</span>
                 </div>
               </div>
             )}
           </div>
 
-          <p className="text-xs leading-relaxed text-slate-300">{record.summary}</p>
+          <p className="text-xs leading-relaxed text-[#b8b0a3]">{record.summary}</p>
 
-          {/* Actions */}
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-2.5">
+          <div className="flex items-center gap-1.5 border-t border-[#e7dfd1]/10 pt-2.5">
             <button
               type="button"
               onClick={() => onJumpToYear(record.conqueredYear)}
-              className="flex-1 rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-2.5 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/25 transition-colors"
+              className="flex-1 rounded-md border border-[#c8a45d]/50 bg-[#c8a45d]/15 px-2.5 py-1.5 text-xs font-semibold text-[#f4efe6] hover:bg-[#c8a45d]/25 transition-colors"
             >
               {record.conqueredYear} Yılına Git
             </button>
@@ -177,7 +159,7 @@ export const SettlementInspector: React.FC<SettlementInspectorProps> = ({
               type="button"
               onClick={() => onFlyTo(record)}
               title="Haritada odaklan"
-              className="rounded-lg border border-white/10 bg-slate-900/80 p-1.5 text-slate-300 hover:border-emerald-400/40 hover:text-emerald-200 transition-colors"
+              className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-1.5 text-[#a8a095] hover:border-[#e7dfd1]/35 hover:text-[#f4efe6]"
             >
               <Navigation className="h-3.5 w-3.5" />
             </button>
@@ -185,7 +167,7 @@ export const SettlementInspector: React.FC<SettlementInspectorProps> = ({
               type="button"
               onClick={() => onEdit(record)}
               title="Kaydı düzenle"
-              className="rounded-lg border border-white/10 bg-slate-900/80 p-1.5 text-slate-300 hover:border-emerald-400/40 hover:text-emerald-200 transition-colors"
+              className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-1.5 text-[#a8a095] hover:border-[#e7dfd1]/35 hover:text-[#f4efe6]"
             >
               <Edit3 className="h-3.5 w-3.5" />
             </button>
@@ -193,7 +175,7 @@ export const SettlementInspector: React.FC<SettlementInspectorProps> = ({
               type="button"
               onClick={() => onDelete(record)}
               title="Kaydı sil"
-              className="rounded-lg border border-white/10 bg-slate-900/80 p-1.5 text-slate-300 hover:border-red-500/50 hover:text-red-300 transition-colors"
+              className="rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-1.5 text-[#a8a095] hover:border-[#e7dfd1]/35 hover:text-[#f4efe6]"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>

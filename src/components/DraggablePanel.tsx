@@ -17,14 +17,12 @@ interface DraggablePanelProps {
 }
 
 const VIEWPORT_MARGIN = 12;
-const HEADER_SAFE_TOP = 64;
+const HEADER_SAFE_TOP = 58;
 
 /**
- * Reusable independently movable panel with:
- * - Dedicated pointer drag handle
- * - Keyboard Arrow-key movement (Shift for larger steps, Home to reset)
- * - Automatic viewport clamping on drag and window resize
- * - Preserves internal clicks and list scrolling
+ * Restrained, matte editorial floating panel with dedicated drag handle,
+ * keyboard arrow-key movement (Shift for larger steps, Home to reset),
+ * and automatic viewport clamping.
  */
 export const DraggablePanel: React.FC<DraggablePanelProps> = ({
   id,
@@ -33,7 +31,7 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
   icon,
   defaultPosition,
   resetSignal,
-  widthClass = 'w-[360px]',
+  widthClass = 'w-[320px]',
   zIndex,
   onFocus,
   onClose,
@@ -46,8 +44,8 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
 
   const clampPosition = useCallback((next: PanelPosition): PanelPosition => {
     const el = panelRef.current;
-    const width = el?.offsetWidth ?? 360;
-    const height = el?.offsetHeight ?? 200;
+    const width = el?.offsetWidth ?? 320;
+    const height = el?.offsetHeight ?? 160;
     const maxX = Math.max(VIEWPORT_MARGIN, window.innerWidth - width - VIEWPORT_MARGIN);
     const maxY = Math.max(HEADER_SAFE_TOP, window.innerHeight - height - VIEWPORT_MARGIN);
 
@@ -57,16 +55,12 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
     };
   }, []);
 
-  // Reset layout when requested
   useEffect(() => {
     setPosition(clampPosition(defaultPosition));
   }, [resetSignal, defaultPosition, clampPosition]);
 
-  // Keep panel inside viewport when window resizes or panel height changes
   useEffect(() => {
-    const onResize = () => {
-      setPosition((prev) => clampPosition(prev));
-    };
+    const onResize = () => setPosition((prev) => clampPosition(prev));
     window.addEventListener('resize', onResize);
 
     const el = panelRef.current;
@@ -95,9 +89,12 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
     setIsDragging(true);
 
     const onMove = (moveEvent: PointerEvent) => {
-      const dx = moveEvent.clientX - startMouseX;
-      const dy = moveEvent.clientY - startMouseY;
-      setPosition(clampPosition({ x: startPos.x + dx, y: startPos.y + dy }));
+      setPosition(
+        clampPosition({
+          x: startPos.x + (moveEvent.clientX - startMouseX),
+          y: startPos.y + (moveEvent.clientY - startMouseY),
+        })
+      );
     };
 
     const onUp = () => {
@@ -139,57 +136,57 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
         transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
         zIndex,
       }}
-      className={`fixed top-0 left-0 ${widthClass} max-w-[calc(100vw-24px)] rounded-xl border border-white/12 bg-[#090f19]/92 backdrop-blur-md shadow-[0_14px_40px_rgba(0,0,0,0.65)] transition-shadow duration-200 ${
-        isDragging ? 'ring-2 ring-emerald-400/70 shadow-[0_20px_50px_rgba(0,0,0,0.85)]' : ''
+      className={`fixed top-0 left-0 ${widthClass} max-w-[calc(100vw-24px)] rounded-lg border border-[#e7dfd1]/14 bg-[#141311]/94 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.55)] transition-shadow duration-150 ${
+        isDragging ? 'border-[#c8a45d]/55 shadow-[0_18px_48px_rgba(0,0,0,0.75)]' : ''
       }`}
     >
-      {/* Panel Header with dedicated drag handle */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5 select-none">
+      <div className="flex items-center justify-between gap-2 border-b border-[#e7dfd1]/10 px-3 py-2 select-none">
         <div
           role="button"
           tabIndex={0}
-          aria-label={`${title} panelini taşı. Klavye ile ok tuşlarını, sıfırlamak için Home tuşunu kullanın.`}
+          aria-label={`${title} panelini taşı. Ok tuşlarıyla hareket ettirebilir, Home ile sıfırlayabilirsiniz.`}
           onPointerDown={handlePointerDown}
           onKeyDown={handleHandleKeyDown}
-          className="flex flex-1 items-center gap-2 min-w-0 cursor-grab active:cursor-grabbing rounded-md px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="flex flex-1 items-center gap-2 min-w-0 cursor-grab active:cursor-grabbing rounded px-0.5 py-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c8a45d]"
           title="Sürükleyerek veya odaktayken ok tuşlarıyla taşıyın"
         >
-          <GripHorizontal className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-          {icon && <span className="shrink-0 text-emerald-400">{icon}</span>}
-          <div className="min-w-0">
-            <h2 className="font-display text-xs font-semibold tracking-wider text-slate-100 uppercase truncate">
+          <GripHorizontal className="h-3.5 w-3.5 shrink-0 text-[#7d756b]" aria-hidden="true" />
+          {icon && <span className="shrink-0 text-[#c8a45d]">{icon}</span>}
+          <div className="min-w-0 flex items-baseline gap-2">
+            <h2 className="text-[11px] font-semibold tracking-[0.08em] text-[#f4efe6] uppercase truncate">
               {title}
             </h2>
             {subtitle && (
-              <p className="text-[11px] text-slate-400 truncate">{subtitle}</p>
+              <span className="text-[10.5px] text-[#8c8479] truncate hidden sm:inline">
+                {subtitle}
+              </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             aria-expanded={!collapsed}
             aria-label={collapsed ? `${title} panelini genişlet` : `${title} panelini daralt`}
-            className="rounded-md p-1 text-slate-400 hover:bg-amber-500/15 hover:text-amber-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="rounded p-1 text-[#8c8479] hover:bg-[#f4efe6]/8 hover:text-[#f4efe6] transition-colors"
           >
-            {collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+            {collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
           </button>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
               aria-label={`${title} panelini kapat`}
-              className="rounded-md p-1 text-slate-400 hover:bg-red-500/20 hover:text-red-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="rounded p-1 text-[#8c8479] hover:bg-[#f4efe6]/8 hover:text-[#f4efe6] transition-colors"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Panel Body */}
       {!collapsed && <div className="p-3">{children}</div>}
     </section>
   );

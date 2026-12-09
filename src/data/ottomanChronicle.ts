@@ -15,16 +15,42 @@ export interface HistoricalEvent {
   actor?: string;
 }
 
+const UNIFIED_CHRONICLE_BADGE = 'border-[#e7dfd1]/16 bg-[#1c1a17] text-[#e7dfd1]';
+
 export const CHRONICLE_CATEGORY_META: Record<
   ChronicleCategory,
-  { label: string; badgeCls: string }
+  { label: string; badgeCls: string; dotCls: string }
 > = {
-  siyasi: { label: 'Siyasi', badgeCls: 'border-indigo-400/50 bg-indigo-500/20 text-indigo-200' },
-  idari_hukuk: { label: 'İdari & Hukuk', badgeCls: 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200' },
-  kultur_bilim: { label: 'Kültür & Bilim', badgeCls: 'border-purple-400/50 bg-purple-500/20 text-purple-200' },
-  ekonomi: { label: 'Ekonomi', badgeCls: 'border-amber-400/50 bg-amber-500/20 text-amber-200' },
-  antlasma: { label: 'Antlaşma & Diplomasi', badgeCls: 'border-sky-400/50 bg-sky-500/20 text-sky-200' },
-  askeri: { label: 'Askeri Teşkilat', badgeCls: 'border-rose-400/50 bg-rose-500/20 text-rose-200' },
+  siyasi: {
+    label: 'Siyasi',
+    badgeCls: UNIFIED_CHRONICLE_BADGE,
+    dotCls: 'bg-[#c8a45d] border-[#e2c483]',
+  },
+  idari_hukuk: {
+    label: 'İdari & Hukuk',
+    badgeCls: UNIFIED_CHRONICLE_BADGE,
+    dotCls: 'bg-[#3d8c68] border-[#6fb38f]',
+  },
+  kultur_bilim: {
+    label: 'Kültür & Bilim',
+    badgeCls: UNIFIED_CHRONICLE_BADGE,
+    dotCls: 'bg-[#8d64a3] border-[#b796c9]',
+  },
+  ekonomi: {
+    label: 'Ekonomi',
+    badgeCls: UNIFIED_CHRONICLE_BADGE,
+    dotCls: 'bg-[#d4713b] border-[#e69f75]',
+  },
+  antlasma: {
+    label: 'Diplomasi',
+    badgeCls: UNIFIED_CHRONICLE_BADGE,
+    dotCls: 'bg-[#4682ab] border-[#7fb5d6]',
+  },
+  askeri: {
+    label: 'Askeri',
+    badgeCls: UNIFIED_CHRONICLE_BADGE,
+    dotCls: 'bg-[#c94a4a] border-[#e08282]',
+  },
 };
 
 /**

@@ -15,8 +15,8 @@
     padding: 0;
     overflow: hidden;
     font-family: var(--font-sans);
-    background-color: #080d14;
-    color: #f3ead8;
+    background-color: #12110f;
+    color: #f4efe6;
   }
 }
 
@@ -24,27 +24,26 @@
   font-family: var(--font-display);
 }
 
-/* Custom imperial scrollbar */
+/* Restrained editorial scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 35, 0.5);
-  border-radius: 9999px;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 168, 75, 0.35);
+  background: rgba(231, 223, 209, 0.16);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 168, 75, 0.6);
+  background: rgba(200, 164, 93, 0.45);
 }
 
-/* Range slider imperial styling */
+/* Clean hairline brass timeline slider */
 input[type='range'].imperial-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -53,27 +52,27 @@ input[type='range'].imperial-slider {
 }
 
 input[type='range'].imperial-slider::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 3px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.55), rgba(56, 189, 248, 0.6), rgba(234, 88, 12, 0.55));
+  background: rgba(231, 223, 209, 0.22);
 }
 
 input[type='range'].imperial-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -5px;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
   border-radius: 9999px;
-  background: #ffffff;
-  border: 2px solid #10b981;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  background: #f4efe6;
+  border: 2px solid #c8a45d;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  transition: transform 140ms ease, background-color 140ms ease;
 }
 
 input[type='range'].imperial-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  box-shadow: 0 0 14px rgba(52, 211, 153, 0.9);
+  background: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {

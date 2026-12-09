@@ -93,9 +93,9 @@ export const App: React.FC = () => {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1440;
     const h = typeof window !== 'undefined' ? window.innerHeight : 900;
     return {
-      directory: { x: 14, y: 68 },
-      inspector: { x: Math.max(14, w - 364), y: 112 },
-      timeline: { x: Math.max(396, Math.round((w - 540) / 2)), y: Math.max(70, h - 295) },
+      directory: { x: 14, y: 60 },
+      inspector: { x: Math.max(14, w - 340), y: 102 },
+      timeline: { x: Math.max(344, Math.round((w - 740) / 2)), y: Math.max(70, h - 160) },
     };
   }, [layoutResetSignal]);
 
@@ -247,16 +247,10 @@ export const App: React.FC = () => {
         timeline={timeline}
         conqueredCount={stats.conquered}
         basemapStyle={basemapStyle}
-        cameraMode={cameraMode}
         showAllLabels={showAllLabels}
         showCampaignArrows={showCampaignArrows}
         panelsVisible={panelsVisible}
-        onToggleBasemap={() =>
-          setBasemapStyle((s) =>
-            s === 'eu5' ? 'satellite' : s === 'satellite' ? 'relief' : 'eu5'
-          )
-        }
-        onToggleCameraMode={() => setCameraMode((m) => (m === 'topdown' ? 'angled' : 'topdown'))}
+        onSelectBasemap={setBasemapStyle}
         onToggleLabels={() => setShowAllLabels((v) => !v)}
         onToggleCampaignArrows={() => setShowCampaignArrows((v) => !v)}
         onTogglePanel={(panel) => {
@@ -266,12 +260,11 @@ export const App: React.FC = () => {
             return { ...prev, [panel]: nextVal };
           });
         }}
-        onResetCamera={() => setResetCameraNonce((n) => n + 1)}
         onResetLayout={() => setLayoutResetSignal((n) => n + 1)}
       />
 
       {/* Fullscreen High-Res Top-Down Three.js Map */}
-      <main className="h-full w-full pt-14">
+      <main className="h-full w-full pt-12">
         <OttomanMapCanvas
           records={records}
           year={timeline.year}
@@ -296,7 +289,7 @@ export const App: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-16 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-amber-500/45 bg-[#0c131f]/95 px-4 py-2 text-xs font-medium text-amber-100 shadow-lg backdrop-blur-md"
+          className="fixed top-14 left-1/2 z-50 -translate-x-1/2 rounded-md border border-[#c8a45d]/45 bg-[#141311]/95 px-3.5 py-1.5 text-xs font-medium text-[#f4efe6] shadow-lg backdrop-blur-md"
         >
           {statusNotice}
         </div>

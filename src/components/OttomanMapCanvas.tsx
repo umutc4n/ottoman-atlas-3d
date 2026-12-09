@@ -136,29 +136,33 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
     if (info.status === 'unconquered') {
       return {
         label: 'Henüz Fethedilmedi',
-        cls: 'border-slate-600/50 bg-slate-800/80 text-slate-300',
+        cls: 'border-[#e7dfd1]/14 bg-[#1c1a17] text-[#a8a095]',
+        dot: 'bg-[#5c5a54] border-[#8f8c84]',
       };
     }
     if (info.status === 'failed_attempt') {
       return {
         label: MAP_CATEGORIES.failed_attempt.label,
         cls: MAP_CATEGORIES.failed_attempt.cssBadge,
+        dot: MAP_CATEGORIES.failed_attempt.cssDot,
       };
     }
     if (info.status === 'lost_recent') {
       return {
         label: MAP_CATEGORIES.lost_recent.label,
         cls: MAP_CATEGORIES.lost_recent.cssBadge,
+        dot: MAP_CATEGORIES.lost_recent.cssDot,
       };
     }
     if (info.status === 'lost') {
       return {
         label: MAP_CATEGORIES.lost.label,
         cls: MAP_CATEGORIES.lost.cssBadge,
+        dot: MAP_CATEGORIES.lost.cssDot,
       };
     }
     const cat = MAP_CATEGORIES[info.record.acquisitionMethod];
-    return { label: cat.label, cls: cat.cssBadge };
+    return { label: cat.label, cls: cat.cssBadge, dot: cat.cssDot };
   };
 
   return (
@@ -169,24 +173,22 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
         aria-label="Osmanlı Devleti 3B Kuşbakışı Fetih Haritası"
       />
 
-      {/* Projected City & Campaign Badges (isolated z-10 stacking context below UI panels) */}
+      {/* Projected City & Campaign Badges — ONE unified matte charcoal surface, color carried only by crisp dot */}
       <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
         {labels.map((lbl) => {
           const isFailed = lbl.status === 'failed_attempt';
           const isLostRecent = lbl.status === 'lost_recent';
-          const pillStyle = lbl.isSelected
-            ? 'border-white bg-slate-950/95 text-white font-semibold z-30 shadow-lg'
-            : isFailed
-              ? 'border-red-400/90 bg-red-950/92 text-red-100 font-semibold z-25 shadow-md'
-              : isLostRecent
-                ? 'border-orange-400/90 bg-orange-950/92 text-orange-100 font-semibold z-25 shadow-md'
-                : lbl.acquisitionMethod === 'dowry'
-                  ? 'border-purple-300/85 bg-purple-950/90 text-purple-100 font-semibold z-20'
-                  : lbl.acquisitionMethod === 'diplomacy'
-                    ? 'border-sky-300/85 bg-sky-950/90 text-sky-100 font-semibold z-20'
-                    : lbl.isCapital
-                      ? 'border-emerald-300 bg-emerald-950/95 text-white font-bold z-25 shadow-md'
-                      : 'border-emerald-500/40 bg-[#090f19]/82 text-slate-100 font-medium z-10';
+          const dotClass = isFailed
+            ? MAP_CATEGORIES.failed_attempt.cssDot
+            : isLostRecent
+              ? MAP_CATEGORIES.lost_recent.cssDot
+              : MAP_CATEGORIES[lbl.acquisitionMethod].cssDot;
+
+          const zCls = lbl.isSelected
+            ? 'border-[#f4efe6] z-30 shadow-md'
+            : lbl.isCapital
+              ? 'border-[#c8a45d]/65 z-25 shadow-sm'
+              : 'border-[#e7dfd1]/18 z-15';
 
           return (
             <button
@@ -199,55 +201,46 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
               style={{
                 transform: `translate3d(${Math.round(lbl.x)}px, ${Math.round(lbl.y)}px, 0) translate(-50%, -135%)`,
               }}
-              className={`pointer-events-auto absolute top-0 left-0 flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] leading-tight backdrop-blur-sm transition-colors hover:brightness-125 ${pillStyle}`}
+              className={`pointer-events-auto absolute top-0 left-0 flex items-center gap-1.5 whitespace-nowrap rounded border bg-[#141311]/90 px-2 py-0.5 text-[10px] font-medium leading-tight text-[#f4efe6] backdrop-blur-sm transition-colors hover:border-[#f4efe6] ${zCls}`}
             >
-              {lbl.isCapital && <span className="text-emerald-300">★</span>}
-              {isFailed && <span className="text-red-300">✕</span>}
+              {lbl.isCapital ? (
+                <span className="text-[#c8a45d] text-[10px] leading-none">★</span>
+              ) : (
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full border ${dotClass}`} />
+              )}
               <span>{lbl.name}</span>
               {(lbl.isCapital || isFailed || isLostRecent || lbl.isSelected) && (
-                <span className="opacity-80 tabular-nums">· {lbl.year}</span>
+                <span className="text-[#9a9287] tabular-nums">{lbl.year}</span>
               )}
             </button>
           );
         })}
 
-        {/* Sultan / Grand Vizier Campaign Arrow Cards */}
+        {/* Unified Matte Campaign Arrow Cards (single background, distinct colored status dot) */}
         {campaignBadges.map((cb) => {
           const isFailed = cb.outcome === 'failed';
+          const cat = isFailed
+            ? MAP_CATEGORIES.failed_attempt
+            : MAP_CATEGORIES[cb.acquisitionMethod];
+
           return (
             <div
               key={cb.id}
               style={{
                 transform: `translate3d(${Math.round(cb.x)}px, ${Math.round(cb.y)}px, 0) translate(-50%, -50%)`,
               }}
-              className={`pointer-events-none absolute top-0 left-0 z-30 max-w-[250px] rounded-xl border px-2.5 py-1.5 text-center shadow-2xl backdrop-blur-md ${
-                isFailed
-                  ? 'border-red-400/80 bg-[#240a0c]/92'
-                  : cb.acquisitionMethod === 'dowry'
-                    ? 'border-purple-400/80 bg-[#1a0b26]/92'
-                    : cb.acquisitionMethod === 'diplomacy'
-                      ? 'border-sky-400/80 bg-[#081d2b]/92'
-                      : 'border-emerald-400/80 bg-[#071c14]/92'
-              }`}
+              className="pointer-events-none absolute top-0 left-0 z-30 max-w-[230px] rounded-md border border-[#e7dfd1]/20 bg-[#141311]/94 px-2.5 py-1.5 text-left shadow-xl backdrop-blur-md"
             >
-              <div
-                className={`text-[10px] font-bold tracking-wide uppercase ${
-                  isFailed
-                    ? 'text-red-300'
-                    : cb.acquisitionMethod === 'dowry'
-                      ? 'text-purple-300'
-                      : cb.acquisitionMethod === 'diplomacy'
-                        ? 'text-sky-300'
-                        : 'text-emerald-300'
-                }`}
-              >
-                {isFailed ? '✕ BAŞARISIZ SEFER · ' : '⚔ '}
-                {cb.commander}
+              <div className="flex items-center gap-1.5">
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full border ${cat.cssDot}`} />
+                <span className="text-[9.5px] font-semibold tracking-[0.05em] text-[#a8a095] uppercase truncate">
+                  {cb.commander}
+                </span>
               </div>
-              <div className="mt-0.5 text-[11px] font-semibold text-white leading-tight">
-                {cb.title} ({cb.year})
+              <div className="mt-0.5 text-[11px] font-semibold text-[#f4efe6] leading-tight">
+                {cb.title} <span className="font-normal text-[#9a9287] tabular-nums">· {cb.year}</span>
               </div>
-              <div className="mt-0.5 text-[9.5px] text-slate-300 leading-snug">
+              <div className="mt-0.5 text-[9.5px] text-[#8c8479] leading-snug">
                 {cb.targets}
               </div>
             </div>
@@ -280,28 +273,29 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
               left: Math.min(hoverInfo.screenX + 16, window.innerWidth - 275),
               top: Math.max(66, Math.min(hoverInfo.screenY - 12, window.innerHeight - 135)),
             }}
-            className="pointer-events-none fixed z-50 w-68 rounded-xl border border-white/15 bg-[#090f19]/95 p-2.5 shadow-2xl backdrop-blur-md"
+            className="pointer-events-none fixed z-50 w-64 rounded-md border border-[#e7dfd1]/20 bg-[#141311]/95 p-2.5 shadow-2xl backdrop-blur-md"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-display text-sm font-semibold text-white">
+                <p className="font-display text-sm font-semibold text-[#f4efe6]">
                   {hoverInfo.record.name}
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#8c8479]">
                   {hoverInfo.record.province} · {hoverInfo.record.district}
                 </p>
               </div>
-              <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-xs font-bold text-slate-100 tabular-nums">
+              <span className="rounded bg-[#1c1a17] border border-[#e7dfd1]/12 px-1.5 py-0.5 text-xs font-semibold text-[#e7dfd1] tabular-nums">
                 {hoverInfo.record.conqueredYear}
               </span>
             </div>
             <div className="mt-2 flex items-center justify-between gap-2">
               <span
-                className={`inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                className={`inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[10px] font-medium ${badge.cls}`}
               >
+                <span className={`h-1.5 w-1.5 rounded-full border ${badge.dot}`} />
                 {badge.label}
               </span>
-              <span className="text-[10px] text-slate-300 truncate">
+              <span className="text-[10px] text-[#a8a095] truncate">
                 {hoverInfo.record.sultan}
               </span>
             </div>
