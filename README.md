@@ -1,5 +1,7 @@
 # Osmanlı Fetih Atlası 3D (1299–1922)
 
+**Canlı Demo:** https://umutc4n.github.io/ottoman-atlas-3d/
+
 Osmanlı Devleti'nin kuruluşundan (1299) Saltanatın kaldırılmasına (1922) kadar **askeri fetihleri, çeyiz/miras katılımlarını, diplomasi/satın alma yoluyla savaşsız alınan toprakları, başarısız sefer/kuşatmaları ve kaybedilen toprakları** **React 19 + TypeScript + Tailwind CSS + Three.js** ile yüksek çözünürlüklü kuşbakışı dünya haritasında gösteren modüler, nesne yönelimli tarih atlası.
 
 ## Görsel Kodlama (6 Tarihsel Durum)

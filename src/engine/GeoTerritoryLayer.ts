@@ -126,9 +126,10 @@ export class GeoTerritoryLayer {
   ): Promise<void> {
     this.currentYear = initialYear;
 
+    const base = import.meta.env.BASE_URL;
     const [trRes, worldRes] = await Promise.all([
-      fetch('/geo/tr-provinces.json'),
-      fetch('/geo/world-countries.json'),
+      fetch(`${base}geo/tr-provinces.json`),
+      fetch(`${base}geo/world-countries.json`),
     ]);
 
     if (worldRes.ok) {
