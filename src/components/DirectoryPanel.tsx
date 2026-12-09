@@ -9,12 +9,12 @@ import {
   Swords,
   Upload,
 } from 'lucide-react';
-import { OTTOMAN_CAMPAIGNS } from '../data/ottomanCampaigns';
 import {
   CHRONICLE_CATEGORY_META,
   OTTOMAN_CHRONICLE,
 } from '../data/ottomanChronicle';
 import { REGION_LIST } from '../data/ottomanPeriods';
+import { CampaignRepository } from '../domain/CampaignRepository';
 import { ConquestRepository } from '../domain/ConquestRepository';
 import type { TimelineSnapshot } from '../domain/TimelineController';
 import { MAP_CATEGORIES } from '../engine/MapPalette';
@@ -81,6 +81,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [activeTab, setActiveTab] = useState<'chronicle' | 'places' | 'campaigns'>('chronicle');
   const [campaignFilter, setCampaignFilter] = useState<'ALL' | 'success' | 'failed'>('ALL');
+  const [campaignQuery, setCampaignQuery] = useState('');
   const periodInfo = dict.periods[timeline.period.id] ?? timeline.period;
   const locSultan = content.localizeSultan(timeline.sultan, locale);
   const locCapital = content.localizeCapital(timeline.capital, locale);
@@ -98,22 +99,24 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
     e.target.value = '';
   };
 
+  const campaignRepo = useMemo(() => new CampaignRepository(), []);
+
   const historicalCampaigns = useMemo(
-    () =>
-      content.localizeCampaigns(
-        OTTOMAN_CAMPAIGNS.filter((c) => c.year <= year).sort((a, b) => b.year - a.year),
-        locale
-      ),
-    [year, content, locale]
+    () => content.localizeCampaigns(campaignRepo.getUpToYear(year), locale),
+    [campaignRepo, year, content, locale]
   );
 
-  const visibleCampaigns = useMemo(
-    () =>
-      historicalCampaigns.filter(
-        (c) => campaignFilter === 'ALL' || c.outcome === campaignFilter
-      ),
-    [historicalCampaigns, campaignFilter]
-  );
+  const visibleCampaigns = useMemo(() => {
+    const q = campaignQuery.trim().toLocaleLowerCase(locale);
+    return historicalCampaigns.filter((c) => {
+      if (campaignFilter !== 'ALL' && c.outcome !== campaignFilter) return false;
+      if (!q) return true;
+      const hay = `${c.title} ${c.commander} ${c.targets} ${c.reasonOrResult} ${c.year}`.toLocaleLowerCase(
+        locale
+      );
+      return hay.includes(q);
+    });
+  }, [historicalCampaigns, campaignFilter, campaignQuery, locale]);
 
   const exactYearChronicle = useMemo(
     () =>
@@ -146,12 +149,8 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
   );
 
   const activeCampaignsThisYear = useMemo(
-    () =>
-      content.localizeCampaigns(
-        OTTOMAN_CAMPAIGNS.filter((c) => year >= c.year && year <= c.endYear),
-        locale
-      ),
-    [year, content, locale]
+    () => content.localizeCampaigns(campaignRepo.getActiveInYear(year), locale),
+    [campaignRepo, year, content, locale]
   );
 
   return (
@@ -569,6 +568,21 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
         {/* TAB 3: CAMPAIGNS */}
         {activeTab === 'campaigns' && (
           <>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8c8479]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={campaignQuery}
+                onChange={(e) => setCampaignQuery(e.target.value)}
+                placeholder={`${dict.directory.tabCampaigns} (${year})...`}
+                aria-label={dict.directory.tabCampaigns}
+                className="w-full rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] py-1.5 ps-8 pe-3 text-xs text-[#f4efe6] placeholder:text-[#7d756b] focus:border-[#c8a45d]/60 focus:outline-none"
+              />
+            </div>
+
             <div className="grid grid-cols-3 gap-1 rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-0.5">
               {(
                 [

@@ -5,7 +5,7 @@ import { RecordFormModal } from './components/RecordFormModal';
 import { SettlementInspector } from './components/SettlementInspector';
 import { TimelineDock } from './components/TimelineDock';
 import { TopHeaderBar } from './components/TopHeaderBar';
-import { OTTOMAN_CAMPAIGNS } from './data/ottomanCampaigns';
+import { CampaignRepository } from './domain/CampaignRepository';
 import { ConquestRepository } from './domain/ConquestRepository';
 import { TimelineController, type TimelineSnapshot } from './domain/TimelineController';
 import type { BasemapStyle } from './engine/BasemapTileLayer';
@@ -29,10 +29,14 @@ const INITIAL_FILTER: DirectoryFilter = {
 export const App: React.FC = () => {
   const { locale, dict, isRtl, content, format } = useI18n();
   const repositoryRef = useRef<ConquestRepository | null>(null);
+  const campaignRepoRef = useRef<CampaignRepository | null>(null);
   const timelineRef = useRef<TimelineController | null>(null);
 
   if (!repositoryRef.current) {
     repositoryRef.current = new ConquestRepository();
+  }
+  if (!campaignRepoRef.current) {
+    campaignRepoRef.current = new CampaignRepository();
   }
   if (!timelineRef.current) {
     timelineRef.current = new TimelineController(1299);
@@ -203,11 +207,7 @@ export const App: React.FC = () => {
   const handleStepCampaign = useCallback(
     (direction: -1 | 1) => {
       const curYear = timelineRef.current!.getSnapshot().year;
-      const sorted = [...OTTOMAN_CAMPAIGNS].sort((a, b) => a.year - b.year);
-      const target =
-        direction === 1
-          ? sorted.find((c) => c.year > curYear) ?? sorted[0]
-          : [...sorted].reverse().find((c) => c.year < curYear) ?? sorted[sorted.length - 1];
+      const target = campaignRepoRef.current!.findNextFromYear(curYear, direction);
       handleSelectCampaign(target);
     },
     [handleSelectCampaign]

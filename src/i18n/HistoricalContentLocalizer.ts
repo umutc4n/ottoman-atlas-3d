@@ -6,10 +6,18 @@ import type {
   SultanReign,
 } from '../types/ottoman';
 import { arContent } from './content/ar';
+import { arCampaigns } from './content/campaigns/ar';
+import { arExtendedCampaigns } from './content/campaigns/arExtended';
+import { enCampaigns } from './content/campaigns/en';
+import { enExtendedCampaigns } from './content/campaigns/enExtended';
+import { frCampaigns } from './content/campaigns/fr';
+import { frExtendedCampaigns } from './content/campaigns/frExtended';
+import { ruCampaigns } from './content/campaigns/ru';
+import { ruExtendedCampaigns } from './content/campaigns/ruExtended';
 import { enContent } from './content/en';
 import { frContent } from './content/fr';
 import { ruContent } from './content/ru';
-import type { HistoricalContentPack } from './content/types';
+import type { HistoricalContentPack, LocalizedCampaign } from './content/types';
 import type { LocaleCode } from './types';
 
 const CONTENT_PACKS: Partial<Record<LocaleCode, HistoricalContentPack>> = {
@@ -17,6 +25,13 @@ const CONTENT_PACKS: Partial<Record<LocaleCode, HistoricalContentPack>> = {
   ar: arContent,
   fr: frContent,
   ru: ruContent,
+};
+
+const CAMPAIGN_PACKS: Partial<Record<LocaleCode, Record<string, LocalizedCampaign>>> = {
+  en: { ...enCampaigns, ...enExtendedCampaigns },
+  ar: { ...arCampaigns, ...arExtendedCampaigns },
+  fr: { ...frCampaigns, ...frExtendedCampaigns },
+  ru: { ...ruCampaigns, ...ruExtendedCampaigns },
 };
 
 /**
@@ -68,9 +83,10 @@ export class HistoricalContentLocalizer {
   }
 
   public localizeCampaign(campaign: OttomanCampaign, locale: LocaleCode): OttomanCampaign {
-    const pack = this.getPack(locale);
-    if (!pack) return campaign;
-    const entry = pack.campaigns[campaign.id];
+    if (locale === 'tr') return campaign;
+    const entry =
+      CAMPAIGN_PACKS[locale]?.[campaign.id] ??
+      CONTENT_PACKS[locale]?.campaigns[campaign.id];
     if (!entry) return campaign;
     return {
       ...campaign,
