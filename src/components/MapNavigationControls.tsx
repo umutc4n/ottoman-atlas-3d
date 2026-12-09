@@ -1,6 +1,7 @@
 import React from 'react';
 import { Compass, Layers, Minus, Plus } from 'lucide-react';
 import type { CameraMode } from '../engine/CameraController';
+import { useI18n } from '../i18n/I18nContext';
 
 interface MapNavigationControlsProps {
   cameraMode: CameraMode;
@@ -17,14 +18,18 @@ export const MapNavigationControls: React.FC<MapNavigationControlsProps> = ({
   onResetCamera,
   onToggleCameraMode,
 }) => {
+  const { dict, isRtl } = useI18n();
+
   return (
-    <div className="fixed bottom-3 right-3 z-20 flex flex-col items-end gap-1.5">
+    <div
+      className={`fixed bottom-3 ${isRtl ? 'left-3 items-start' : 'right-3 items-end'} z-20 flex flex-col gap-1.5`}
+    >
       <div className="flex flex-col overflow-hidden rounded-lg border border-[#e7dfd1]/14 bg-[#141311]/92 shadow-lg backdrop-blur-md">
         <button
           type="button"
           onClick={onZoomIn}
-          aria-label="Haritaya yakınlaş"
-          title="Yakınlaş"
+          aria-label={dict.nav.zoomIn}
+          title={dict.nav.zoomIn}
           className="flex h-8 w-8 items-center justify-center border-b border-[#e7dfd1]/10 text-[#c7bfb2] hover:bg-[#f4efe6]/10 hover:text-[#f4efe6] transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -32,8 +37,8 @@ export const MapNavigationControls: React.FC<MapNavigationControlsProps> = ({
         <button
           type="button"
           onClick={onZoomOut}
-          aria-label="Haritadan uzaklaş"
-          title="Uzaklaş"
+          aria-label={dict.nav.zoomOut}
+          title={dict.nav.zoomOut}
           className="flex h-8 w-8 items-center justify-center border-b border-[#e7dfd1]/10 text-[#c7bfb2] hover:bg-[#f4efe6]/10 hover:text-[#f4efe6] transition-colors"
         >
           <Minus className="h-3.5 w-3.5" />
@@ -41,8 +46,8 @@ export const MapNavigationControls: React.FC<MapNavigationControlsProps> = ({
         <button
           type="button"
           onClick={onToggleCameraMode}
-          aria-label="Kamera açısını değiştir"
-          title={cameraMode === 'topdown' ? '3B Eğimli Görünüm' : 'Kuşbakışı Görünüm'}
+          aria-label={cameraMode === 'topdown' ? dict.nav.toAngled : dict.nav.toTopdown}
+          title={cameraMode === 'topdown' ? dict.nav.toAngled : dict.nav.toTopdown}
           className="flex h-8 w-8 items-center justify-center border-b border-[#e7dfd1]/10 text-[#c7bfb2] hover:bg-[#f4efe6]/10 hover:text-[#c8a45d] transition-colors"
         >
           <Layers className="h-3.5 w-3.5" />
@@ -50,8 +55,8 @@ export const MapNavigationControls: React.FC<MapNavigationControlsProps> = ({
         <button
           type="button"
           onClick={onResetCamera}
-          aria-label="Haritayı ana görünüme sıfırla"
-          title="Ana Görünüm"
+          aria-label={dict.nav.resetCamera}
+          title={dict.nav.resetCamera}
           className="flex h-8 w-8 items-center justify-center text-[#c7bfb2] hover:bg-[#f4efe6]/10 hover:text-[#c8a45d] transition-colors"
         >
           <Compass className="h-3.5 w-3.5" />

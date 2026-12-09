@@ -114,9 +114,18 @@ export class ConquestRepository {
     };
   }
 
-  public filter(filter: DirectoryFilter, year: number): SettlementRecord[] {
-    const q = filter.query.trim().toLocaleLowerCase('tr-TR');
-    return this.records
+  public filter(filter: DirectoryFilter, year: number, locale = 'tr'): SettlementRecord[] {
+    return ConquestRepository.filterRecords(this.records, filter, year, locale);
+  }
+
+  public static filterRecords(
+    records: readonly SettlementRecord[],
+    filter: DirectoryFilter,
+    year: number,
+    locale = 'tr'
+  ): SettlementRecord[] {
+    const q = filter.query.trim().toLocaleLowerCase(locale);
+    return records
       .filter((r) => {
         // Strict chronological fog-of-time: never show future events beyond current year
         if (r.conqueredYear > year) return false;
@@ -142,12 +151,12 @@ export class ConquestRepository {
             String(r.conqueredYear),
           ]
             .join(' ')
-            .toLocaleLowerCase('tr-TR');
+            .toLocaleLowerCase(locale);
           return haystack.includes(q);
         }
         return true;
       })
-      .sort((a, b) => b.conqueredYear - a.conqueredYear || a.name.localeCompare(b.name, 'tr'));
+      .sort((a, b) => b.conqueredYear - a.conqueredYear || a.name.localeCompare(b.name, locale));
   }
 
   public upsert(record: SettlementRecord): SettlementRecord[] {

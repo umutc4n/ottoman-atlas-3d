@@ -17,6 +17,7 @@ import {
 } from '../data/ottomanPeriods';
 import type { TimelineSnapshot } from '../domain/TimelineController';
 import { MAP_CATEGORIES } from '../engine/MapPalette';
+import { useI18n } from '../i18n/I18nContext';
 import type { PanelPosition, SettlementRecord } from '../types/ottoman';
 import { DraggablePanel } from './DraggablePanel';
 
@@ -70,7 +71,13 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
   onSpeedChange,
   onSelectSettlement,
 }) => {
-  const yearEvents = OTTOMAN_CHRONICLE.filter((e) => e.year === timeline.year);
+  const { locale, dict, isRtl, content } = useI18n();
+  const periodLabel = dict.periods[timeline.period.id]?.label ?? timeline.period.label;
+  const locSultan = content.localizeSultan(timeline.sultan, locale);
+  const yearEvents = content.localizeChronicle(
+    OTTOMAN_CHRONICLE.filter((e) => e.year === timeline.year),
+    locale
+  );
   const hasTicker =
     yearEvents.length > 0 ||
     stats.newlyConquered.length > 0 ||
@@ -80,8 +87,8 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
   return (
     <DraggablePanel
       id="timeline"
-      title="Zaman Çizelgesi"
-      subtitle={`${timeline.period.label} · ${timeline.sultan.name}`}
+      title={dict.timeline.title}
+      subtitle={`${periodLabel} · ${locSultan.name}`}
       icon={<Clock className="h-3.5 w-3.5" />}
       defaultPosition={defaultPosition}
       resetSignal={resetSignal}
@@ -102,18 +109,19 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
               <button
                 type="button"
                 onClick={() => onStepCampaign(-1)}
-                title="Önceki sefer"
+                title={dict.timeline.prevCampaign}
                 className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] px-2 py-1 text-[11px] text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
               >
-                « Sefer
+                {dict.timeline.prevCampaign}
               </button>
               <button
                 type="button"
                 onClick={() => onStepYear(-1)}
-                aria-label="Bir yıl geri"
+                aria-label={dict.timeline.prevYear}
+                title={dict.timeline.prevYear}
                 className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] p-1 text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
+                {isRtl ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
               </button>
               <button
                 type="button"
@@ -122,32 +130,33 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
               >
                 {timeline.isPlaying ? (
                   <>
-                    <Pause className="h-3 w-3" /> Duraklat
+                    <Pause className="h-3 w-3" /> {dict.timeline.pause}
                   </>
                 ) : (
                   <>
-                    <Play className="h-3 w-3" /> Oynat
+                    <Play className="h-3 w-3" /> {dict.timeline.play}
                   </>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => onStepYear(1)}
-                aria-label="Bir yıl ileri"
+                aria-label={dict.timeline.nextYear}
+                title={dict.timeline.nextYear}
                 className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] p-1 text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
               >
-                <ChevronRight className="h-3.5 w-3.5" />
+                {isRtl ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
               </button>
               <button
                 type="button"
                 onClick={() => onStepCampaign(1)}
-                title="Sonraki sefer"
+                title={dict.timeline.nextCampaign}
                 className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] px-2 py-1 text-[11px] text-[#c7bfb2] hover:border-[#c8a45d]/50 hover:text-[#f4efe6] transition-colors"
               >
-                Sefer »
+                {dict.timeline.nextCampaign}
               </button>
               <select
-                aria-label="Oynatma hızı"
+                aria-label={dict.timeline.speedAria}
                 value={timeline.speedYearsPerSecond}
                 onChange={(e) => onSpeedChange(Number(e.target.value))}
                 className="rounded border border-[#e7dfd1]/14 bg-[#1c1a17] px-1.5 py-1 text-[11px] text-[#d6cec0] focus:outline-none focus:border-[#c8a45d]"
@@ -165,19 +174,20 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
           <div className="flex items-center gap-0.5 rounded-md border border-[#e7dfd1]/10 bg-[#1c1a17] p-0.5">
             {OTTOMAN_PERIODS.map((era) => {
               const active = timeline.period.id === era.id;
+              const locEra = dict.periods[era.id]?.label ?? era.label;
               return (
                 <button
                   key={era.id}
                   type="button"
                   onClick={() => onYearChange(era.startYear)}
-                  title={`${era.label} (${era.startYear}–${era.endYear})`}
+                  title={`${locEra} (${era.startYear}–${era.endYear})`}
                   className={`rounded px-2 py-1 text-[10.5px] font-medium transition-colors ${
                     active
                       ? 'bg-[#c8a45d]/22 text-[#f4efe6]'
                       : 'text-[#8c8479] hover:text-[#d6cec0]'
                   }`}
                 >
-                  {era.label}
+                  {locEra}
                 </button>
               );
             })}
@@ -188,7 +198,7 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
         <div>
           <input
             type="range"
-            aria-label="Osmanlı tarih yılı seçici (1299–1922)"
+            aria-label={dict.timeline.sliderAria}
             min={OTTOMAN_MIN_YEAR}
             max={OTTOMAN_MAX_YEAR}
             value={timeline.year}
@@ -221,7 +231,7 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
                 >
                   <span className={`h-1.5 w-1.5 rounded-full border ${meta.dotCls}`} />
                   <span>{ev.title}</span>
-                  <span className="text-[#8c8479]">{meta.label}</span>
+                  <span className="text-[#8c8479]">{dict.chronicleCategories[ev.category]}</span>
                 </span>
               );
             })}
@@ -236,7 +246,9 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
                 >
                   <span className={`h-1.5 w-1.5 rounded-full border ${cat.cssDot}`} />
                   <span>{r.name}</span>
-                  <span className="text-[#8c8479]">{cat.shortLabel}</span>
+                  <span className="text-[#8c8479]">
+                    {dict.categories[r.acquisitionMethod].shortLabel}
+                  </span>
                 </button>
               );
             })}
@@ -249,7 +261,7 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
               >
                 <span className={`h-1.5 w-1.5 rounded-full border ${MAP_CATEGORIES.failed_attempt.cssDot}`} />
                 <span>{r.name}</span>
-                <span className="text-[#8c8479]">Alınamadı</span>
+                <span className="text-[#8c8479]">{dict.timeline.failedTag}</span>
               </button>
             ))}
             {stats.newlyLost.map((r) => (
@@ -261,7 +273,7 @@ export const TimelineDock: React.FC<TimelineDockProps> = ({
               >
                 <span className={`h-1.5 w-1.5 rounded-full border ${MAP_CATEGORIES.lost_recent.cssDot}`} />
                 <span>{r.name}</span>
-                <span className="text-[#8c8479]">Kaybedildi</span>
+                <span className="text-[#8c8479]">{dict.timeline.lostTag}</span>
               </button>
             ))}
           </div>

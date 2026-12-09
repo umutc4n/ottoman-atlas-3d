@@ -1,10 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { OTTOMAN_CAMPAIGNS } from '../data/ottomanCampaigns';
 import type { BasemapStyle } from '../engine/BasemapTileLayer';
 import type { CameraMode } from '../engine/CameraController';
 import type { ProjectedCampaignBadge } from '../engine/CampaignArrowLayer';
 import { MAP_CATEGORIES } from '../engine/MapPalette';
 import { OttomanMapEngine } from '../engine/OttomanMapEngine';
 import type { ProjectedMapLabel } from '../engine/SettlementLayer';
+import { useI18n } from '../i18n/I18nContext';
 import type { HoverInfo, MapCategoryFilter, SettlementRecord } from '../types/ottoman';
 import { LegendFilterBar } from './LegendFilterBar';
 import { MapNavigationControls } from './MapNavigationControls';
@@ -44,6 +46,11 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
   onResetCamera,
   onSelectSettlement,
 }) => {
+  const { locale, dict, content } = useI18n();
+  const localizedCampaigns = useMemo(
+    () => content.localizeCampaigns(OTTOMAN_CAMPAIGNS, locale),
+    [content, locale]
+  );
   const containerRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<OttomanMapEngine | null>(null);
   const onSelectRef = useRef(onSelectSettlement);
@@ -70,6 +77,8 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
       onLabelsUpdated: (nextLabels) => setLabels(nextLabels),
       onCampaignBadgesUpdated: (nextBadges) => setCampaignBadges(nextBadges),
     });
+    engine.setEmpireTitles(dict.empireTitles);
+    engine.setCampaigns(localizedCampaigns);
     engineRef.current = engine;
 
     return () => {
@@ -77,6 +86,14 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
       engineRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    engineRef.current?.setEmpireTitles(dict.empireTitles);
+  }, [dict.empireTitles]);
+
+  useEffect(() => {
+    engineRef.current?.setCampaigns(localizedCampaigns);
+  }, [localizedCampaigns]);
 
   useEffect(() => {
     engineRef.current?.setRecords(records, year);
@@ -135,34 +152,38 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
   const getHoverBadge = (info: HoverInfo) => {
     if (info.status === 'unconquered') {
       return {
-        label: 'Henüz Fethedilmedi',
+        label: dict.statuses.unconquered,
         cls: 'border-[#e7dfd1]/14 bg-[#1c1a17] text-[#a8a095]',
         dot: 'bg-[#5c5a54] border-[#8f8c84]',
       };
     }
     if (info.status === 'failed_attempt') {
       return {
-        label: MAP_CATEGORIES.failed_attempt.label,
+        label: dict.categories.failed_attempt.label,
         cls: MAP_CATEGORIES.failed_attempt.cssBadge,
         dot: MAP_CATEGORIES.failed_attempt.cssDot,
       };
     }
     if (info.status === 'lost_recent') {
       return {
-        label: MAP_CATEGORIES.lost_recent.label,
+        label: dict.categories.lost_recent.label,
         cls: MAP_CATEGORIES.lost_recent.cssBadge,
         dot: MAP_CATEGORIES.lost_recent.cssDot,
       };
     }
     if (info.status === 'lost') {
       return {
-        label: MAP_CATEGORIES.lost.label,
+        label: dict.categories.lost.label,
         cls: MAP_CATEGORIES.lost.cssBadge,
         dot: MAP_CATEGORIES.lost.cssDot,
       };
     }
     const cat = MAP_CATEGORIES[info.record.acquisitionMethod];
-    return { label: cat.label, cls: cat.cssBadge, dot: cat.cssDot };
+    return {
+      label: dict.categories[info.record.acquisitionMethod].label,
+      cls: cat.cssBadge,
+      dot: cat.cssDot,
+    };
   };
 
   return (
@@ -170,7 +191,7 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
       <div
         ref={containerRef}
         className="h-full w-full"
-        aria-label="Osmanlı Devleti 3B Kuşbakışı Fetih Haritası"
+        aria-label={dict.documentTitle}
       />
 
       {/* Projected City & Campaign Badges — ONE unified matte charcoal surface, color carried only by crisp dot */}
@@ -229,7 +250,7 @@ export const OttomanMapCanvas: React.FC<OttomanMapCanvasProps> = ({
               style={{
                 transform: `translate3d(${Math.round(cb.x)}px, ${Math.round(cb.y)}px, 0) translate(-50%, -50%)`,
               }}
-              className="pointer-events-none absolute top-0 left-0 z-30 max-w-[230px] rounded-md border border-[#e7dfd1]/20 bg-[#141311]/94 px-2.5 py-1.5 text-left shadow-xl backdrop-blur-md"
+              className="pointer-events-none absolute top-0 left-0 z-30 max-w-[230px] rounded-md border border-[#e7dfd1]/20 bg-[#141311]/94 px-2.5 py-1.5 text-start shadow-xl backdrop-blur-md"
             >
               <div className="flex items-center gap-1.5">
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full border ${cat.cssDot}`} />

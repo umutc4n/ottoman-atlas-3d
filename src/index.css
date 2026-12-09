@@ -2,8 +2,8 @@
 
 @layer base {
   :root {
-    --font-display: 'Cinzel', Georgia, serif;
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Cinzel', 'Noto Sans Arabic', Georgia, serif;
+    --font-sans: 'Inter', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
   }
 
   html,

@@ -2,11 +2,15 @@ import React from 'react';
 import {
   BookOpen,
   Clock,
+  Globe,
   LayoutGrid,
   MapPin,
 } from 'lucide-react';
 import type { TimelineSnapshot } from '../domain/TimelineController';
 import type { BasemapStyle } from '../engine/BasemapTileLayer';
+import { useI18n } from '../i18n/I18nContext';
+import { SUPPORTED_LOCALES } from '../i18n/LocalizationService';
+import type { LocaleCode } from '../i18n/types';
 
 interface TopHeaderBarProps {
   timeline: TimelineSnapshot;
@@ -46,11 +50,7 @@ const AtlasEmblem: React.FC = () => (
   </svg>
 );
 
-const BASEMAP_OPTIONS: ReadonlyArray<{ id: BasemapStyle; label: string }> = [
-  { id: 'eu5', label: 'Politik' },
-  { id: 'satellite', label: 'Uydu' },
-  { id: 'relief', label: 'Topo' },
-];
+const BASEMAP_IDS: readonly BasemapStyle[] = ['eu5', 'satellite', 'relief'] as const;
 
 export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
   timeline,
@@ -65,14 +65,19 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
   onTogglePanel,
   onResetLayout,
 }) => {
+  const { locale, dict, content, setLocale, format } = useI18n();
+  const periodLabel = dict.periods[timeline.period.id]?.label ?? timeline.period.label;
+  const locSultan = content.localizeSultan(timeline.sultan, locale);
+  const locCapital = content.localizeCapital(timeline.capital, locale);
+
   return (
     <header className="fixed top-0 left-0 right-0 z-40 flex h-12 items-center justify-between gap-3 border-b border-[#e7dfd1]/12 bg-[#141311]/94 px-4 backdrop-blur-md">
-      {/* Left: Editorial Wordmark & Live Year Context */}
+      {/* Start: Editorial Wordmark & Live Year Context */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
           <AtlasEmblem />
-          <h1 className="font-display text-xs sm:text-[13px] font-bold tracking-[0.14em] text-[#f4efe6] uppercase">
-            Osmanlı Atlası
+          <h1 className="font-display text-xs sm:text-[13px] font-bold tracking-[0.12em] text-[#f4efe6] uppercase">
+            {dict.brandTitle}
           </h1>
         </div>
 
@@ -81,33 +86,33 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
         <div className="hidden sm:flex items-center gap-2 text-[11.5px] text-[#a8a095] min-w-0 truncate">
           <span className="font-semibold text-[#f4efe6] tabular-nums">{timeline.year}</span>
           <span className="opacity-40">/</span>
-          <span className="text-[#d6cec0]">{timeline.period.label}</span>
+          <span className="text-[#d6cec0]">{periodLabel}</span>
           <span className="hidden md:inline opacity-40">·</span>
-          <span className="hidden md:inline truncate text-[#d6cec0]">{timeline.sultan.name}</span>
+          <span className="hidden md:inline truncate text-[#d6cec0]">{locSultan.name}</span>
           <span className="hidden lg:inline opacity-40">·</span>
-          <span className="hidden lg:inline text-[#c8a45d]">★ {timeline.capital.name}</span>
+          <span className="hidden lg:inline text-[#c8a45d]">★ {locCapital.name}</span>
           <span className="hidden xl:inline opacity-40">·</span>
           <span className="hidden xl:inline tabular-nums text-[#a8a095]">
-            {conqueredCount} toprak
+            {format(dict.header.territoriesCount, { count: conqueredCount })}
           </span>
         </div>
       </div>
 
-      {/* Right: Restrained Segmented Controls */}
+      {/* End: Restrained Segmented Controls + Language Switcher */}
       <div className="flex items-center gap-2 shrink-0">
         {/* Map Mode Segmented Control */}
         <div
           role="group"
-          aria-label="Harita görünüm modu"
+          aria-label="Basemap mode"
           className="hidden md:flex items-center rounded-md border border-[#e7dfd1]/12 bg-[#1c1a17] p-0.5"
         >
-          {BASEMAP_OPTIONS.map((opt) => {
-            const active = basemapStyle === opt.id;
+          {BASEMAP_IDS.map((id) => {
+            const active = basemapStyle === id;
             return (
               <button
-                key={opt.id}
+                key={id}
                 type="button"
-                onClick={() => onSelectBasemap(opt.id)}
+                onClick={() => onSelectBasemap(id)}
                 aria-pressed={active}
                 className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
                   active
@@ -115,7 +120,7 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
                     : 'text-[#9a9287] hover:text-[#d6cec0]'
                 }`}
               >
-                {opt.label}
+                {dict.header.basemap[id]}
               </button>
             );
           })}
@@ -133,7 +138,7 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
                 : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
             }`}
           >
-            Seferler
+            {dict.header.campaignsToggle}
           </button>
           <button
             type="button"
@@ -145,7 +150,7 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
                 : 'border-transparent text-[#8c8479] hover:text-[#d6cec0]'
             }`}
           >
-            İsimler
+            {dict.header.labelsToggle}
           </button>
         </div>
 
@@ -157,7 +162,7 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
             type="button"
             onClick={() => onTogglePanel('directory')}
             aria-pressed={panelsVisible.directory}
-            title="Devlet Defteri paneli"
+            title={dict.header.ledgerToggle}
             className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
               panelsVisible.directory
                 ? 'border-[#e7dfd1]/25 bg-[#f4efe6]/10 text-[#f4efe6]'
@@ -165,14 +170,14 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Defter</span>
+            <span className="hidden sm:inline">{dict.header.ledgerToggle}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onTogglePanel('timeline')}
             aria-pressed={panelsVisible.timeline}
-            title="Zaman Çizelgesi paneli"
+            title={dict.header.timelineToggle}
             className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
               panelsVisible.timeline
                 ? 'border-[#e7dfd1]/25 bg-[#f4efe6]/10 text-[#f4efe6]'
@@ -180,14 +185,15 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
             }`}
           >
             <Clock className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Zaman</span>
+            <span className="hidden sm:inline">{dict.header.timelineToggle}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onTogglePanel('inspector')}
             aria-pressed={panelsVisible.inspector}
-            title="Seçili yerleşim detayı"
+            title={dict.header.inspectorToggle}
+            aria-label={dict.header.inspectorToggle}
             className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
               panelsVisible.inspector
                 ? 'border-[#e7dfd1]/25 bg-[#f4efe6]/10 text-[#f4efe6]'
@@ -200,12 +206,36 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
           <button
             type="button"
             onClick={onResetLayout}
-            title="Panel konumlarını sıfırla"
+            title={dict.header.resetLayout}
+            aria-label={dict.header.resetLayout}
             className="rounded-md p-1.5 text-[#8c8479] hover:bg-[#f4efe6]/8 hover:text-[#f4efe6] transition-colors"
           >
             <LayoutGrid className="h-3.5 w-3.5" />
           </button>
         </div>
+
+        <span className="h-4 w-px bg-[#e7dfd1]/15" aria-hidden="true" />
+
+        {/* Editorial Language Selector */}
+        <label className="relative flex items-center gap-1 rounded-md border border-[#e7dfd1]/14 bg-[#1c1a17] px-2 py-1 text-[11px] font-medium text-[#d6cec0] hover:border-[#c8a45d]/50 transition-colors">
+          <Globe className="h-3.5 w-3.5 shrink-0 text-[#c8a45d]" aria-hidden="true" />
+          <select
+            aria-label={dict.header.languageAria}
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as LocaleCode)}
+            className="cursor-pointer bg-transparent text-[11px] font-medium text-[#f4efe6] focus:outline-none"
+          >
+            {SUPPORTED_LOCALES.map((loc) => (
+              <option
+                key={loc.code}
+                value={loc.code}
+                className="bg-[#141311] text-[#f4efe6]"
+              >
+                {loc.shortLabel} · {loc.nativeName}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
     </header>
   );

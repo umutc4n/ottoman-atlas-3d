@@ -89,6 +89,11 @@ export class GeoTerritoryLayer {
   private hoveredKey: string | null = null;
   private categoryFilter: MapCategoryFilter = 'ALL';
   private basemapStyle: BasemapStyle = 'eu5';
+  private empireTitles = {
+    beylik: 'OSMANLI BEYLİĞİ',
+    state: 'OSMANLI DEVLETİ',
+    empire: 'OSMANLI İMPARATORLUĞU',
+  };
 
   constructor(projection: GeoProjection) {
     this.projection = projection;
@@ -357,6 +362,11 @@ export class GeoTerritoryLayer {
     this.refreshMaterials();
   }
 
+  public setEmpireTitles(titles: { beylik: string; state: string; empire: string }): void {
+    this.empireTitles = titles;
+    this.updateEmpireMapTitle();
+  }
+
   private resolveCategory(
     rule: TerritoryRule,
     year: number
@@ -462,10 +472,10 @@ export class GeoTerritoryLayer {
 
     const title =
       year < 1362
-        ? 'OSMANLI BEYLİĞİ'
+        ? this.empireTitles.beylik
         : year < 1453
-          ? 'OSMANLI DEVLETİ'
-          : 'OSMANLI İMPARATORLUĞU';
+          ? this.empireTitles.state
+          : this.empireTitles.empire;
 
     const cx = (minX + maxX) / 2;
     const cz = (minZ + maxZ) / 2;
@@ -473,7 +483,7 @@ export class GeoTerritoryLayer {
 
     const ctx = this.empireLabelCtx;
     ctx.clearRect(0, 0, 1024, 256);
-    ctx.font = '700 68px Cinzel, Georgia, serif';
+    ctx.font = '700 64px Cinzel, "Noto Sans Arabic", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 8;

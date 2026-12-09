@@ -10,6 +10,7 @@ import { ConquestRepository } from './domain/ConquestRepository';
 import { TimelineController, type TimelineSnapshot } from './domain/TimelineController';
 import type { BasemapStyle } from './engine/BasemapTileLayer';
 import type { CameraMode } from './engine/CameraController';
+import { useI18n } from './i18n/I18nContext';
 import type {
   DirectoryFilter,
   MapCategoryFilter,
@@ -26,6 +27,7 @@ const INITIAL_FILTER: DirectoryFilter = {
 };
 
 export const App: React.FC = () => {
+  const { locale, dict, isRtl, content, format } = useI18n();
   const repositoryRef = useRef<ConquestRepository | null>(null);
   const timelineRef = useRef<TimelineController | null>(null);
 
@@ -84,7 +86,7 @@ export const App: React.FC = () => {
     [panelOrder]
   );
 
-  // Clean non-overlapping default positions
+  // Clean non-overlapping default positions (mirrored cleanly for RTL / Arabic)
   const defaultPositions = useMemo<{
     directory: PanelPosition;
     inspector: PanelPosition;
@@ -92,12 +94,22 @@ export const App: React.FC = () => {
   }>(() => {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1440;
     const h = typeof window !== 'undefined' ? window.innerHeight : 900;
+    if (isRtl) {
+      return {
+        directory: { x: Math.max(14, w - 330), y: 60 },
+        inspector: { x: 14, y: 102 },
+        timeline: {
+          x: Math.max(14, Math.min(w - 344 - 740, Math.round((w - 740) / 2))),
+          y: Math.max(70, h - 160),
+        },
+      };
+    }
     return {
       directory: { x: 14, y: 60 },
-      inspector: { x: Math.max(14, w - 340), y: 102 },
+      inspector: { x: Math.max(14, w - 330), y: 102 },
       timeline: { x: Math.max(344, Math.round((w - 740) / 2)), y: Math.max(70, h - 160) },
     };
-  }, [layoutResetSignal]);
+  }, [layoutResetSignal, isRtl]);
 
   // Playback timer
   useEffect(() => {
@@ -118,19 +130,29 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(t);
   }, [statusNotice]);
 
-  const stats = useMemo(
-    () => repositoryRef.current!.getStatsAtYear(timeline.year),
-    [records, timeline.year]
+  const localizedRecords = useMemo(
+    () => content.localizeSettlements(records, locale),
+    [content, records, locale]
   );
 
+  const stats = useMemo(() => {
+    const raw = repositoryRef.current!.getStatsAtYear(timeline.year);
+    return {
+      ...raw,
+      newlyConquered: content.localizeSettlements(raw.newlyConquered, locale),
+      newlyLost: content.localizeSettlements(raw.newlyLost, locale),
+      newlyFailed: content.localizeSettlements(raw.newlyFailed, locale),
+    };
+  }, [records, timeline.year, content, locale]);
+
   const filteredRecords = useMemo(
-    () => repositoryRef.current!.filter(filter, timeline.year),
-    [records, filter, timeline.year]
+    () => ConquestRepository.filterRecords(localizedRecords, filter, timeline.year, locale),
+    [localizedRecords, filter, timeline.year, locale]
   );
 
   const selectedRecord = useMemo(
-    () => (selectedId ? records.find((r) => r.id === selectedId) ?? null : null),
-    [records, selectedId]
+    () => (selectedId ? localizedRecords.find((r) => r.id === selectedId) ?? null : null),
+    [localizedRecords, selectedId]
   );
 
   const handleSelectSettlement = useCallback(
@@ -156,23 +178,27 @@ export const App: React.FC = () => {
     setTimeline(timelineRef.current!.stepYear(delta));
   }, []);
 
-  const handleSelectCampaign = useCallback((campaign: OttomanCampaign) => {
-    setTimeline(timelineRef.current!.setPlaying(false));
-    setTimeline(timelineRef.current!.setYear(campaign.year));
-    setShowCampaignArrows(true);
-    const midWp = campaign.waypoints[Math.floor(campaign.waypoints.length / 2)];
-    if (midWp) {
-      setFlyCoordRequest((prev) => ({
-        lat: midWp[0],
-        lng: midWp[1],
-        distance: 16,
-        nonce: (prev?.nonce ?? 0) + 1,
-      }));
-    }
-    setStatusNotice(
-      `${campaign.year} · ${campaign.commander}: ${campaign.title}`
-    );
-  }, []);
+  const handleSelectCampaign = useCallback(
+    (campaign: OttomanCampaign) => {
+      const locCampaign = content.localizeCampaign(campaign, locale);
+      setTimeline(timelineRef.current!.setPlaying(false));
+      setTimeline(timelineRef.current!.setYear(locCampaign.year));
+      setShowCampaignArrows(true);
+      const midWp = locCampaign.waypoints[Math.floor(locCampaign.waypoints.length / 2)];
+      if (midWp) {
+        setFlyCoordRequest((prev) => ({
+          lat: midWp[0],
+          lng: midWp[1],
+          distance: 16,
+          nonce: (prev?.nonce ?? 0) + 1,
+        }));
+      }
+      setStatusNotice(
+        `${locCampaign.year} · ${locCampaign.commander}: ${locCampaign.title}`
+      );
+    },
+    [content, locale]
+  );
 
   const handleStepCampaign = useCallback(
     (direction: -1 | 1) => {
@@ -195,21 +221,27 @@ export const App: React.FC = () => {
     setTimeline(timelineRef.current!.setSpeed(speed));
   }, []);
 
-  const handleSaveRecord = useCallback((record: SettlementRecord) => {
-    const updated = repositoryRef.current!.upsert(record);
-    setRecords(updated);
-    setSelectedId(record.id);
-    setFlyRequest((prev) => ({ record, nonce: (prev?.nonce ?? 0) + 1 }));
-    setEditingModal({ open: false, record: null });
-    setStatusNotice(`"${record.name}" kaydı kaydedildi.`);
-  }, []);
+  const handleSaveRecord = useCallback(
+    (record: SettlementRecord) => {
+      const updated = repositoryRef.current!.upsert(record);
+      setRecords(updated);
+      setSelectedId(record.id);
+      setFlyRequest((prev) => ({ record, nonce: (prev?.nonce ?? 0) + 1 }));
+      setEditingModal({ open: false, record: null });
+      setStatusNotice(format(dict.notices.recordSaved, { name: record.name }));
+    },
+    [dict.notices.recordSaved, format]
+  );
 
-  const handleDeleteRecord = useCallback((record: SettlementRecord) => {
-    const updated = repositoryRef.current!.delete(record.id);
-    setRecords(updated);
-    setSelectedId(null);
-    setStatusNotice(`"${record.name}" kaydı silindi.`);
-  }, []);
+  const handleDeleteRecord = useCallback(
+    (record: SettlementRecord) => {
+      const updated = repositoryRef.current!.delete(record.id);
+      setRecords(updated);
+      setSelectedId(null);
+      setStatusNotice(format(dict.notices.recordDeleted, { name: record.name }));
+    },
+    [dict.notices.recordDeleted, format]
+  );
 
   const handleExportJson = useCallback(() => {
     const json = repositoryRef.current!.exportJson();
@@ -220,26 +252,29 @@ export const App: React.FC = () => {
     a.download = `osmanli-fetih-kayitlari-${timeline.year}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatusNotice('Kayıtlar JSON olarak dışa aktarıldı.');
-  }, [timeline.year]);
+    setStatusNotice(dict.notices.exported);
+  }, [dict.notices.exported, timeline.year]);
 
-  const handleImportJson = useCallback((text: string) => {
-    const res = repositoryRef.current!.importJson(text);
-    if (!res.ok) {
-      setStatusNotice(res.error);
-      return;
-    }
-    setRecords(res.records);
-    setSelectedId(res.records[0]?.id ?? null);
-    setStatusNotice(`${res.records.length} tarihsel kayıt başarıyla içe aktarıldı.`);
-  }, []);
+  const handleImportJson = useCallback(
+    (text: string) => {
+      const res = repositoryRef.current!.importJson(text);
+      if (!res.ok) {
+        setStatusNotice(res.error);
+        return;
+      }
+      setRecords(res.records);
+      setSelectedId(res.records[0]?.id ?? null);
+      setStatusNotice(format(dict.notices.imported, { count: res.records.length }));
+    },
+    [dict.notices.imported, format]
+  );
 
   const handleResetDefault = useCallback(() => {
     const restored = repositoryRef.current!.resetToDefault();
     setRecords(restored);
     setSelectedId('istanbul');
-    setStatusNotice('Varsayılan Osmanlı tarihsel kayıtları geri yüklendi.');
-  }, []);
+    setStatusNotice(dict.notices.resetDone);
+  }, [dict.notices.resetDone]);
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#0b1522]">
@@ -266,7 +301,7 @@ export const App: React.FC = () => {
       {/* Fullscreen High-Res Top-Down Three.js Map */}
       <main className="h-full w-full pt-12">
         <OttomanMapCanvas
-          records={records}
+          records={localizedRecords}
           year={timeline.year}
           selectedId={selectedId}
           basemapStyle={basemapStyle}

@@ -4,7 +4,7 @@ import {
   buildWorldCountryRules,
 } from '../data/ottomanTerritories';
 import { ConquestRepository } from '../domain/ConquestRepository';
-import type { HoverInfo, MapCategoryFilter, SettlementRecord } from '../types/ottoman';
+import type { HoverInfo, MapCategoryFilter, OttomanCampaign, SettlementRecord } from '../types/ottoman';
 import { BasemapTileLayer, type BasemapStyle } from './BasemapTileLayer';
 import { CameraController, type CameraMode } from './CameraController';
 import {
@@ -196,11 +196,10 @@ export class OttomanMapEngine {
       this.settlements.setHoveredId(hit.territoryKey ? null : hit.record.id);
       this.renderer.domElement.style.cursor = 'pointer';
       const displayRecord: SettlementRecord =
-        hit.overrideLabel && hit.overrideLabel !== hit.record.name
+        hit.overrideConqueredYear && hit.overrideConqueredYear !== hit.record.conqueredYear
           ? {
               ...hit.record,
-              name: hit.overrideLabel,
-              conqueredYear: hit.overrideConqueredYear ?? hit.record.conqueredYear,
+              conqueredYear: hit.overrideConqueredYear,
             }
           : hit.record;
 
@@ -238,6 +237,7 @@ export class OttomanMapEngine {
     this.settlements.syncRecords(records, year);
     this.territories.updateForYear(year);
     this.campaigns.updateForYear(year);
+    this.lastLabelEmitMs = 0;
   }
 
   public setYear(year: number): void {
@@ -277,6 +277,15 @@ export class OttomanMapEngine {
     this.territories.setCategoryFilter(filter);
     this.settlements.setCategoryFilter(filter);
     this.lastLabelEmitMs = 0;
+  }
+
+  public setCampaigns(campaigns: readonly OttomanCampaign[]): void {
+    this.campaigns.setCampaigns(campaigns);
+    this.lastLabelEmitMs = 0;
+  }
+
+  public setEmpireTitles(titles: { beylik: string; state: string; empire: string }): void {
+    this.territories.setEmpireTitles(titles);
   }
 
   public zoomIn(): void {

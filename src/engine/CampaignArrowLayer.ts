@@ -37,10 +37,16 @@ export class CampaignArrowLayer {
   private readonly tempVec = new THREE.Vector3();
   private currentYear = 1299;
   private visible = true;
+  private campaigns: readonly OttomanCampaign[] = OTTOMAN_CAMPAIGNS;
 
   constructor(projection: GeoProjection) {
     this.projection = projection;
     this.group.name = 'OttomanCampaignArrows';
+  }
+
+  public setCampaigns(campaigns: readonly OttomanCampaign[]): void {
+    this.campaigns = campaigns;
+    this.rebuildArrows();
   }
 
   public setVisible(visible: boolean): void {
@@ -194,7 +200,7 @@ export class CampaignArrowLayer {
   private rebuildArrows(): void {
     this.clearArrows();
 
-    const matching = OTTOMAN_CAMPAIGNS.filter(
+    const matching = this.campaigns.filter(
       (c) => this.currentYear >= c.year && this.currentYear <= c.endYear
     );
 

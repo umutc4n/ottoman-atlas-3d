@@ -6,6 +6,7 @@ import {
   OTTOMAN_PERIODS,
   REGION_LIST,
 } from '../data/ottomanPeriods';
+import { useI18n } from '../i18n/I18nContext';
 import type {
   AcquisitionMethod,
   OttomanPeriodId,
@@ -25,6 +26,7 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
   onSave,
   onCancel,
 }) => {
+  const { dict, format } = useI18n();
   const [name, setName] = useState(initialRecord?.name ?? '');
   const [province, setProvince] = useState(initialRecord?.province ?? '');
   const [district, setDistrict] = useState(initialRecord?.district ?? '');
@@ -58,7 +60,7 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
     const lngNum = Number(lng);
 
     if (!name.trim() || !province.trim()) {
-      setError('Yerleşim adı ve İl/Eyalet alanı zorunludur.');
+      setError(dict.modal.errorRequired);
       return;
     }
     if (
@@ -66,15 +68,22 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
       cYear < OTTOMAN_MIN_YEAR ||
       cYear > OTTOMAN_MAX_YEAR
     ) {
-      setError(`Fetih yılı ${OTTOMAN_MIN_YEAR}–${OTTOMAN_MAX_YEAR} aralığında olmalıdır.`);
+      setError(dict.modal.errorConqueredRange);
       return;
     }
     if (Number.isNaN(lYear) || lYear < cYear || lYear > OTTOMAN_MAX_YEAR) {
-      setError('Hakimiyet sonu yılı fetih yılından küçük ve 1922’den büyük olamaz.');
+      setError(dict.modal.errorLostRange);
       return;
     }
-    if (Number.isNaN(latNum) || latNum < 13 || latNum > 52 || Number.isNaN(lngNum) || lngNum < -8 || lngNum > 54) {
-      setError('Koordinatlar Osmanlı harita sınırları (Enlem 13–52, Boylam -8–54) içinde olmalıdır.');
+    if (
+      Number.isNaN(latNum) ||
+      latNum < 13 ||
+      latNum > 52 ||
+      Number.isNaN(lngNum) ||
+      lngNum < -8 ||
+      lngNum > 54
+    ) {
+      setError(dict.modal.errorCoords);
       return;
     }
 
@@ -95,34 +104,41 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
       acquisitionMethod,
       conqueredYear: Math.round(cYear),
       lostYear: Math.round(lYear),
-      sultan: sultan.trim() || 'Belirtilmedi',
+      sultan: sultan.trim() || '—',
       period,
-      battleOrTreaty: battleOrTreaty.trim() || 'Tarihi Kayıt',
-      lossEvent: lossEvent.trim() || 'Saltanatın Kaldırılması (1922)',
+      battleOrTreaty: battleOrTreaty.trim() || '—',
+      lossEvent: lossEvent.trim() || '1922',
       lat: latNum,
       lng: lngNum,
-      summary: summary.trim() || `${province.trim()} / ${name.trim()} Osmanlı hakimiyet kaydı.`,
+      summary: summary.trim() || `${province.trim()} / ${name.trim()}`,
       capitalRange: initialRecord?.capitalRange,
     });
   };
+
+  const modalTitle = initialRecord
+    ? format(dict.modal.editTitle, { name: initialRecord.name })
+    : dict.modal.createTitle;
+
+  const inputCls =
+    'w-full rounded-md border border-[#e7dfd1]/14 bg-[#1c1a17] px-2.5 py-1.5 text-[#f4efe6] focus:border-[#c8a45d]/65 focus:outline-none';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={initialRecord ? 'Tarihsel Kaydı Düzenle' : 'Yeni İl / İlçe Kaydı Ekle'}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      aria-label={modalTitle}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-xl rounded-xl border border-amber-500/35 bg-[#0c131f] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-amber-500/20 px-4 py-3">
-          <h2 className="font-display text-sm font-bold tracking-wider text-amber-100 uppercase">
-            {initialRecord ? `Kaydı Düzenle: ${initialRecord.name}` : 'Yeni İl / İlçe Fetih Kaydı'}
+      <div className="w-full max-w-xl rounded-lg border border-[#e7dfd1]/16 bg-[#141311] shadow-2xl text-start">
+        <div className="flex items-center justify-between border-b border-[#e7dfd1]/12 px-4 py-3">
+          <h2 className="font-display text-sm font-bold tracking-wider text-[#f4efe6] uppercase">
+            {modalTitle}
           </h2>
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Kapat"
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-amber-200"
+            aria-label={dict.panel.close}
+            className="rounded-md p-1 text-[#8c8479] hover:bg-[#f4efe6]/8 hover:text-[#f4efe6]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -130,138 +146,135 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
 
         <form onSubmit={handleSubmit} className="max-h-[80vh] space-y-3 overflow-y-auto p-4 text-xs">
           {error && (
-            <div className="rounded-lg border border-red-500/50 bg-red-950/50 px-3 py-2 text-red-200">
+            <div className="rounded-md border border-[#c0544f]/50 bg-[#1c1a17] px-3 py-2 text-[#f4efe6]">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1">
-              <span className="text-slate-300">Yerleşim Adı *</span>
+              <span className="text-[#a8a095]">{dict.modal.nameLabel} *</span>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Örn. Gebze"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">İl / Eyalet *</span>
+              <span className="text-[#a8a095]">{dict.modal.provinceLabel} *</span>
               <input
                 required
                 value={province}
                 onChange={(e) => setProvince(e.target.value)}
-                placeholder="Örn. Kocaeli"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">İlçe / Sancak</span>
+              <span className="text-[#a8a095]">{dict.modal.districtLabel}</span>
               <input
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="Örn. Gebze"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <label className="space-y-1">
-              <span className="text-slate-300">Fetih Yılı *</span>
+              <span className="text-[#a8a095]">{dict.modal.conqueredYearLabel} *</span>
               <input
                 type="number"
                 min={OTTOMAN_MIN_YEAR}
                 max={OTTOMAN_MAX_YEAR}
                 value={conqueredYear}
                 onChange={(e) => setConqueredYear(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">Çıkış Yılı *</span>
+              <span className="text-[#a8a095]">{dict.modal.lostYearLabel} *</span>
               <input
                 type="number"
                 min={OTTOMAN_MIN_YEAR}
                 max={OTTOMAN_MAX_YEAR}
                 value={lostYear}
                 onChange={(e) => setLostYear(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">Enlem (Lat) *</span>
+              <span className="text-[#a8a095]">{dict.modal.latLabel} *</span>
               <input
                 type="number"
                 step="0.0001"
                 value={lat}
                 onChange={(e) => setLat(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">Boylam (Lng) *</span>
+              <span className="text-[#a8a095]">{dict.modal.lngLabel} *</span>
               <input
                 type="number"
                 step="0.0001"
                 value={lng}
                 onChange={(e) => setLng(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <label className="space-y-1">
-              <span className="text-slate-300">Edinim Türü</span>
+              <span className="text-[#a8a095]">{dict.modal.methodLabel}</span>
               <select
                 value={acquisitionMethod}
                 onChange={(e) => setAcquisitionMethod(e.target.value as AcquisitionMethod)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-100 focus:border-emerald-500 focus:outline-none"
+                className={inputCls}
               >
-                <option value="conquest">Askeri Fetih</option>
-                <option value="dowry">Çeyiz / Miras</option>
-                <option value="diplomacy">Diplomasi / Satın Alma</option>
-                <option value="failed_attempt">Başarısız Kuşatma</option>
+                <option value="conquest">{dict.methods.conquest}</option>
+                <option value="dowry">{dict.methods.dowry}</option>
+                <option value="diplomacy">{dict.methods.diplomacy}</option>
+                <option value="failed_attempt">{dict.methods.failed_attempt}</option>
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">Bölge</span>
+              <span className="text-[#a8a095]">{dict.modal.regionLabel}</span>
               <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value as OttomanRegion)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-100 focus:border-emerald-500 focus:outline-none"
+                className={inputCls}
               >
                 {REGION_LIST.map((r) => (
                   <option key={r} value={r}>
-                    {r}
+                    {dict.regions[r]}
                   </option>
                 ))}
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">Kademe</span>
+              <span className="text-[#a8a095]">{dict.modal.importanceLabel}</span>
               <select
                 value={importance}
                 onChange={(e) => setImportance(e.target.value as SettlementImportance)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-100 focus:border-emerald-500 focus:outline-none"
+                className={inputCls}
               >
-                <option value="province">İl / Eyalet</option>
-                <option value="district">İlçe / Sancak</option>
-                <option value="capital">Başkent</option>
+                <option value="province">{dict.modal.importanceProvince}</option>
+                <option value="district">{dict.modal.importanceDistrict}</option>
+                <option value="capital">{dict.modal.importanceCapital}</option>
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">Dönem</span>
+              <span className="text-[#a8a095]">{dict.modal.periodLabel}</span>
               <select
                 value={period}
                 onChange={(e) => setPeriod(e.target.value as OttomanPeriodId)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-100 focus:border-emerald-500 focus:outline-none"
+                className={inputCls}
               >
                 {OTTOMAN_PERIODS.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.label}
+                    {dict.periods[p.id]?.label ?? p.label}
                   </option>
                 ))}
               </select>
@@ -270,55 +283,55 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label className="space-y-1">
-              <span className="text-slate-300">Padişah</span>
+              <span className="text-[#a8a095]">{dict.modal.sultanLabel}</span>
               <input
                 value={sultan}
                 onChange={(e) => setSultan(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-300">Fetih Olayı / Antlaşma</span>
+              <span className="text-[#a8a095]">{dict.modal.battleLabel}</span>
               <input
                 value={battleOrTreaty}
                 onChange={(e) => setBattleOrTreaty(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+                className={inputCls}
               />
             </label>
           </div>
 
           <label className="block space-y-1">
-            <span className="text-slate-300">Hakimiyetten Çıkış Olayı</span>
+            <span className="text-[#a8a095]">{dict.modal.lossEventLabel}</span>
             <input
               value={lossEvent}
               onChange={(e) => setLossEvent(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+              className={inputCls}
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-slate-300">Tarihsel Özet</span>
+            <span className="text-[#a8a095]">{dict.modal.summaryLabel}</span>
             <textarea
               rows={2}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-50 focus:border-amber-500 focus:outline-none"
+              className={inputCls}
             />
           </label>
 
-          <div className="flex justify-end gap-2 border-t border-amber-500/20 pt-3">
+          <div className="flex justify-end gap-2 border-t border-[#e7dfd1]/12 pt-3">
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800"
+              className="rounded-md border border-[#e7dfd1]/14 bg-[#1c1a17] px-3 py-1.5 text-[#c7bfb2] hover:border-[#e7dfd1]/35 hover:text-[#f4efe6]"
             >
-              İptal
+              {dict.modal.cancel}
             </button>
             <button
               type="submit"
-              className="rounded-lg border border-amber-500/60 bg-gradient-to-r from-red-800 to-amber-700 px-4 py-1.5 font-semibold text-amber-50 hover:from-red-700 hover:to-amber-600"
+              className="rounded-md border border-[#c8a45d]/60 bg-[#c8a45d]/18 px-4 py-1.5 font-semibold text-[#f4efe6] hover:bg-[#c8a45d]/28 transition-colors"
             >
-              Kaydet
+              {dict.modal.save}
             </button>
           </div>
         </form>

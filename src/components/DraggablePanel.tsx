@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, GripHorizontal, X } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 import type { PanelPosition } from '../types/ottoman';
 
 interface DraggablePanelProps {
@@ -37,6 +38,7 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
   onClose,
   children,
 }) => {
+  const { dict, format } = useI18n();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [position, setPosition] = useState<PanelPosition>(defaultPosition);
   const [collapsed, setCollapsed] = useState(false);
@@ -144,16 +146,16 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
         <div
           role="button"
           tabIndex={0}
-          aria-label={`${title} panelini taşı. Ok tuşlarıyla hareket ettirebilir, Home ile sıfırlayabilirsiniz.`}
+          aria-label={format(dict.panel.dragAria, { title })}
           onPointerDown={handlePointerDown}
           onKeyDown={handleHandleKeyDown}
-          className="flex flex-1 items-center gap-2 min-w-0 cursor-grab active:cursor-grabbing rounded px-0.5 py-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c8a45d]"
-          title="Sürükleyerek veya odaktayken ok tuşlarıyla taşıyın"
+          className="flex flex-1 items-center gap-2 min-w-0 cursor-grab active:cursor-grabbing rounded px-0.5 py-0.5 text-start focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c8a45d]"
+          title={dict.panel.dragHint}
         >
           <GripHorizontal className="h-3.5 w-3.5 shrink-0 text-[#7d756b]" aria-hidden="true" />
           {icon && <span className="shrink-0 text-[#c8a45d]">{icon}</span>}
           <div className="min-w-0 flex items-baseline gap-2">
-            <h2 className="text-[11px] font-semibold tracking-[0.08em] text-[#f4efe6] uppercase truncate">
+            <h2 className="text-[11px] font-semibold tracking-[0.06em] text-[#f4efe6] uppercase truncate">
               {title}
             </h2>
             {subtitle && (
@@ -169,7 +171,7 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             aria-expanded={!collapsed}
-            aria-label={collapsed ? `${title} panelini genişlet` : `${title} panelini daralt`}
+            aria-label={collapsed ? dict.panel.expand : dict.panel.collapse}
             className="rounded p-1 text-[#8c8479] hover:bg-[#f4efe6]/8 hover:text-[#f4efe6] transition-colors"
           >
             {collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
@@ -178,7 +180,7 @@ export const DraggablePanel: React.FC<DraggablePanelProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label={`${title} panelini kapat`}
+              aria-label={dict.panel.close}
               className="rounded p-1 text-[#8c8479] hover:bg-[#f4efe6]/8 hover:text-[#f4efe6] transition-colors"
             >
               <X className="h-3.5 w-3.5" />
