@@ -17,6 +17,14 @@
     font-family: var(--font-sans);
     background-color: #12110f;
     color: #f4efe6;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+    -webkit-user-select: text;
   }
 }
 

@@ -1,14 +1,14 @@
 # Osmanlı Atlası 3D (1299–1922)
 
-**Canlı Demo:** https://umutc4n.github.io/ottoman-atlas-3d/ · **Son Sürüm:** [v2.0.0](https://github.com/umutc4n/ottoman-atlas-3d/releases/tag/v2.0.0)
+**Canlı Demo:** https://umutc4n.github.io/ottoman-atlas-3d/ · **Son Sürüm:** [v2.2.1](https://github.com/umutc4n/ottoman-atlas-3d/releases/tag/v2.2.1)
 
 [![Osmanlı Atlası 3D — Canlı Demo Önizleme](docs/preview.png)](https://umutc4n.github.io/ottoman-atlas-3d/)
 
-### Tanıtım Videosu (1299–1918 Canlı Timelapse)
+### Tanıtım Videosu (1299–1922 Canlı Hareketli Harita)
 
-https://github.com/umutc4n/ottoman-atlas-3d/releases/download/v2.0.0/ottoman-atlas-v2-linkedin.mp4
+https://github.com/umutc4n/ottoman-atlas-3d/releases/download/v2.2.1/ottoman-atlas-launch-v2.2.mp4
 
-> Tarayıcı oynatıcısı görünmezse videoyu doğrudan buradan izleyebilir veya indirebilirsiniz: [ottoman-atlas-v2-linkedin.mp4](https://github.com/umutc4n/ottoman-atlas-3d/releases/download/v2.0.0/ottoman-atlas-v2-linkedin.mp4)
+> Tarayıcı oynatıcısı görünmezse videoyu doğrudan buradan izleyebilir veya indirebilirsiniz: [ottoman-atlas-launch-v2.2.mp4](https://github.com/umutc4n/ottoman-atlas-3d/releases/download/v2.2.1/ottoman-atlas-launch-v2.2.mp4)
 
 ---
 
@@ -24,12 +24,15 @@ Osmanlı Devleti'nin kuruluşundan (1299) Saltanatın kaldırılmasına (1922) k
   - **Bu Dönem Kaybedilen** (Turuncu) & **Önceki Kayıp** (Gri) — Karlofça (1699), Küçük Kaynarca (1774), Edirne (1829), Berlin (1878), Balkan Savaşları (1912), Mondros (1918).
 - **Kesin Kronolojik Gizlilik (Gelecekten Spoiler Yok):** Hangi yıldaysanız `Devlet Defteri` (Yıllık, Toprak, Sefer) yalnızca o yıla kadar yaşanmış siyasi, idari, ekonomik, kültürel ve askeri olayları gösterir.
 - **Gerçek GeoJSON Sınırlar & 3 Harita Modu:** Türkiye'nin 81 ili (`public/geo/tr-provinces.json`) + 30'dan fazla ülke (`public/geo/world-countries.json`) üzerinde **Politik (EU5 tarzı)**, **Uydu** ve **Topo** harita görünümleri.
+- **272 Kayıtlı Sefer (5 Dönem · 10 Modüler Arşiv):** Kuruluş (56), Yükselme (78 — Kanuni'nin 13 Sefer-i Hümayunu dahil), Duraklama (47), Gerileme (36) ve Dağılma (55) dönemlerindeki kara, deniz, kuşatma, diplomasi ve cephe seferleri + anlık arama.
+- **5 Dilde %100 Yerelleştirme & Gerçek Arapça RTL:** Türkçe (`tr`), İngilizce (`en`), Arapça (`ar` — tam RTL panel aynalama), Fransızca (`fr`) ve Rusça (`ru`) — tüm arayüz, 3B harita etiketleri, 40 yıllık olayı, 272 sefer ve 89 yerleşim kaydı.
 - **Dünya Haritası Gezinmesi & Taşınabilir Paneller:** Sol sürükle kaydır, sağ sürükle 3B eğ/döndür, tekerlek imlece yakınlaş; tüm paneller fare ve klavye ok tuşlarıyla taşınabilir.
 
 ## Modüler OOP Mimari
 
-- **`src/data/`**: Bildirime dayalı tarihsel kayıtlar (`ottomanConquests.ts`), 81 il + ülke GeoJSON kuralları (`ottomanTerritories.ts`), 39 sefer rotası (`ottomanCampaigns.ts`), 40 siyasi/idari/kültürel dönüm noktası (`ottomanChronicle.ts`), dönem/padişah/başkent verisi (`ottomanPeriods.ts`).
-- **`src/domain/`**: `ConquestRepository` (CRUD, `localStorage`, JSON içe/dışa aktarma, kronolojik filtreleme), `TimelineController`.
+- **`src/data/`**: Bildirime dayalı tarihsel kayıtlar (`ottomanConquests.ts`), 81 il + ülke GeoJSON kuralları (`ottomanTerritories.ts`), 272 seferlik 10 modüler dönem arşivi (`campaigns/` + `ottomanCampaigns.ts`), 40 siyasi/idari/kültürel dönüm noktası (`ottomanChronicle.ts`), dönem/padişah/başkent verisi (`ottomanPeriods.ts`).
+- **`src/i18n/`**: `LocalizationService`, `HistoricalContentLocalizer`, 5 dil arayüz sözlüğü (`locales/`) ve tam tarih verisi çeviri paketleri (`content/`).
+- **`src/domain/`**: `ConquestRepository` (CRUD, `localStorage`, JSON içe/dışa aktarma, kronolojik filtreleme), `CampaignRepository`, `TimelineController`.
 - **`src/engine/`** (Saf Three.js Motoru): `MapPalette`, `GeoProjection`, `BasemapTileLayer`, `GeoTerritoryLayer`, `CampaignArrowLayer` (düz kartografik şerit oklar), `SettlementLayer`, `CameraController`, `OttomanMapEngine`.
 - **`src/components/`**: `DraggablePanel`, `TopHeaderBar`, `TimelineDock`, `DirectoryPanel`, `SettlementInspector`, `LegendFilterBar`, `MapNavigationControls`, `OttomanMapCanvas`, `RecordFormModal`.
 
