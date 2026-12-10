@@ -6,9 +6,9 @@
 
 ### Tanıtım Videosu (1299–1922 Canlı Hareketli Harita)
 
-https://github.com/umutc4n/ottoman-atlas-3d/releases/download/v2.2.1/ottoman-atlas-launch-v2.2.mp4
+https://github.com/user-attachments/assets/0f54dc93-1e35-48d1-b25e-2ae3dc17f235
 
-> Tarayıcı oynatıcısı görünmezse videoyu doğrudan buradan izleyebilir veya indirebilirsiniz: [ottoman-atlas-launch-v2.2.mp4](https://github.com/umutc4n/ottoman-atlas-3d/releases/download/v2.2.1/ottoman-atlas-launch-v2.2.mp4)
+> Tam kalite 1080p MP4 indir: [ottoman-atlas-launch-v2.2.mp4](https://github.com/umutc4n/ottoman-atlas-3d/releases/download/v2.2.1/ottoman-atlas-launch-v2.2.mp4)
 
 ---
 
